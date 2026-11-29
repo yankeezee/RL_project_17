@@ -26,13 +26,13 @@ def as_tensor(x, dtype=torch.float32):
 
 @torch.no_grad()
 def dqn_target(batch, q_net, target_net, gamma=0.99):
-    best = q_net(batch["next_obs"]).argmax(dim=1)
-
-    next_q = target_net(batch["next_obs"]).gather(
-        1, best.view(-1, 1)
-    ).squeeze(1)
-
-    return (
-        batch["rewards"]
-        + gamma * (1 - batch["dones"]) * next_q
-    )
+    result = batch["rewards"].clone()
+    active = batch["dones"] == 0
+    # Task-ending next states may be absent or invalid. Never evaluate them:
+    # multiplying an invalid Q value by zero would still produce NaN.
+    if bool(active.any()):
+        following = batch["next_obs"][active]
+        best = q_net(following).argmax(dim=1)
+        next_q = target_net(following).gather(1, best.view(-1, 1)).squeeze(1)
+        result[active] += gamma * next_q
+    return result

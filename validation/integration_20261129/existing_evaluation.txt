@@ -1,0 +1,4 @@
+null case: CI covered 0 in 40/40 trials
+evaluation is deterministic for a fixed seed
+
+all evaluation checks passed

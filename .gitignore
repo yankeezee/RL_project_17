@@ -4,3 +4,7 @@ _vizdoom/
 _vizdoom.ini
 results/
 *.pt
+runs/
+.pytest_cache/
+*.egg-info/
+!validation/integration_20261129/smoke_checkpoints/*.pt

@@ -1,0 +1,11 @@
+{
+  "run_id": "ddqn_grouped_burst25_L4_seed2",
+  "method": "grouped",
+  "synthetic": false,
+  "draws": 120,
+  "outage_draws": 69.0,
+  "expected_outage_draws_from_time_matched_occupancy": 64.9815934065934,
+  "allocation_difference": 0.03348672161172163,
+  "allocation_ratio": 1.0618391514080487,
+  "note": "Comparison uses sum(batch_size * buffer_share_at_sampling), not final occupancy"
+}

@@ -1,0 +1,89 @@
+Step      16 | uniform | hit nan | loss 0.000531751 | buffer/sample/expected 0.632/0.458/0.632
+Step      32 | uniform | hit 0.000 | loss 0.000623647 | buffer/sample/expected 0.624/0.589/0.624
+Step      48 | uniform | hit 0.000 | loss 0.000638296 | buffer/sample/expected 0.580/0.523/0.580
+Step      64 | uniform | hit 0.000 | loss 0.000765481 | buffer/sample/expected 0.531/0.508/0.531
+{"sampler": "uniform", "condition": "burst25_L4", "seed": 2, "training_steps": 64, "optimizer_steps": 15, "greedy_return": -0.10300000000000006, "greedy_hit_rate": 0.0, "training_seconds": 10.300929800025187, "experiment_kind": "pipeline_smoke", "evaluation_episodes": 2, "evaluation_scope": "curve reference; not held-out"}
+Step      16 | per | hit nan | loss 0.000243418 | buffer/sample/expected 0.632/0.583/0.598
+Step      32 | per | hit 0.000 | loss 0.000147962 | buffer/sample/expected 0.624/0.625/0.626
+Step      48 | per | hit 0.000 | loss 0.000122333 | buffer/sample/expected 0.580/0.511/0.534
+Step      64 | per | hit 0.000 | loss 0.00011096 | buffer/sample/expected 0.542/0.483/0.473
+{"sampler": "per", "condition": "burst25_L4", "seed": 2, "training_steps": 64, "optimizer_steps": 15, "greedy_return": -0.08500000000000005, "greedy_hit_rate": 0.0, "training_seconds": 3.185687700024573, "experiment_kind": "pipeline_smoke", "evaluation_episodes": 2, "evaluation_scope": "curve reference; not held-out"}
+Step      16 | mixture | hit nan | loss 0.000293132 | buffer/sample/expected 0.632/0.667/0.602
+Step      32 | mixture | hit 0.000 | loss 0.000337229 | buffer/sample/expected 0.624/0.625/0.622
+Step      48 | mixture | hit 0.000 | loss 0.00031772 | buffer/sample/expected 0.599/0.591/0.590
+Step      64 | mixture | hit 0.000 | loss 0.000335926 | buffer/sample/expected 0.559/0.583/0.526
+{"sampler": "mixture", "condition": "burst25_L4", "seed": 2, "training_steps": 64, "optimizer_steps": 15, "greedy_return": -0.10300000000000006, "greedy_hit_rate": 0.0, "training_seconds": 3.900726299994858, "experiment_kind": "pipeline_smoke", "evaluation_episodes": 2, "evaluation_scope": "curve reference; not held-out"}
+Step      16 | grouped | hit nan | loss 0.000247622 | buffer/sample/expected 0.632/0.625/0.632
+Step      32 | grouped | hit 0.000 | loss 0.000139364 | buffer/sample/expected 0.624/0.643/0.624
+Step      48 | grouped | hit 0.000 | loss 0.00011197 | buffer/sample/expected 0.580/0.580/0.580
+Step      64 | grouped | hit 0.000 | loss 9.45409e-05 | buffer/sample/expected 0.542/0.575/0.542
+{"sampler": "grouped", "condition": "burst25_L4", "seed": 2, "training_steps": 64, "optimizer_steps": 15, "greedy_return": -0.08700000000000005, "greedy_hit_rate": 0.0, "training_seconds": 3.067065700015519, "experiment_kind": "pipeline_smoke", "evaluation_episodes": 2, "evaluation_scope": "curve reference; not held-out"}
+DIAGNOSTIC EVALUATION: nonstudy/legacy policies explicitly allowed; not the primary comparison
+4 policies; 4 cells with missing episode IDs
+[1/4] grouped burst25_L8 +1 unique episodes | 2.2s
+[2/4] mixture burst25_L8 +1 unique episodes | 4.5s
+[3/4] per burst25_L8 +1 unique episodes | 7.0s
+[4/4] uniform burst25_L8 +1 unique episodes | 9.6s
+Results: <CHECKOUT>\runs\integration_smoke_20261129_v2\pilot_eval.csv
+DIAGNOSTIC EVALUATION: nonstudy/legacy policies explicitly allowed; not the primary comparison
+4 policies; 4 cells with missing episode IDs
+[1/4] grouped burst25_L8 +1 unique episodes | 2.6s
+[2/4] mixture burst25_L8 +1 unique episodes | 5.8s
+[3/4] per burst25_L8 +1 unique episodes | 8.6s
+[4/4] uniform burst25_L8 +1 unique episodes | 14.1s
+Results: <CHECKOUT>\runs\integration_smoke_20261129_v2\pilot_eval.csv
+DIAGNOSTIC EVALUATION: nonstudy/legacy policies explicitly allowed; not the primary comparison
+4 policies; 0 cells with missing episode IDs
+Results: <CHECKOUT>\runs\integration_smoke_20261129_v2\pilot_eval.csv
+{
+  "real_vizdoom": true,
+  "experiment_kind": "pipeline_smoke",
+  "vizdoom": "1.3.3",
+  "numpy": "2.4.2",
+  "torch": "2.10.0+cpu",
+  "methods": {
+    "uniform": {
+      "training_decisions": 64,
+      "optimizer_steps": 15,
+      "all_parameters_finite": true,
+      "curve_reference_episodes": 2,
+      "checkpoint_sha256": "2e3bb71b82859a40ca68c2e38b30895f36f867bc9791964b61ad97ef2168647a",
+      "batch_diagnostic_rows": 15,
+      "frozen_all_four_methods_checked": true
+    },
+    "per": {
+      "training_decisions": 64,
+      "optimizer_steps": 15,
+      "all_parameters_finite": true,
+      "curve_reference_episodes": 2,
+      "checkpoint_sha256": "4ddcdc7a10a7132a459d12a630b808ac670d466513608f1abb590b58c79a07c3",
+      "batch_diagnostic_rows": 15,
+      "frozen_all_four_methods_checked": true
+    },
+    "mixture": {
+      "training_decisions": 64,
+      "optimizer_steps": 15,
+      "all_parameters_finite": true,
+      "curve_reference_episodes": 2,
+      "checkpoint_sha256": "a1882e59f772955528cc7b7baf27db9478320a50ecde529d0fcc8252ac02be95",
+      "batch_diagnostic_rows": 15,
+      "frozen_all_four_methods_checked": true
+    },
+    "grouped": {
+      "training_decisions": 64,
+      "optimizer_steps": 15,
+      "all_parameters_finite": true,
+      "curve_reference_episodes": 2,
+      "checkpoint_sha256": "8f45e49b64f96cc1a084f51ae055b707357a0073cae474b8497e6c50fbe7e110",
+      "batch_diagnostic_rows": 15,
+      "frozen_all_four_methods_checked": true
+    }
+  },
+  "native_pilot_evaluation_episodes": 8,
+  "resume_extension_unique_keys": true,
+  "completed_resume_adds_zero_rows": true,
+  "formal_evaluation_rejects_smoke_checkpoints": true,
+  "final_held_out_seed_set_used": false,
+  "main_protocol_performance_claim": false,
+  "wall_seconds": 62.579083899996476
+}

@@ -1,0 +1,18 @@
+{
+  "tests": 155,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "seconds": 19.173,
+  "base_commit": "90568060e8572afcdfd275bd1817f89dc6545dab",
+  "all_four_native_sampler_smokes_passed": true,
+  "decisions_per_sampler": 64,
+  "updates_per_sampler": 15,
+  "pilot_evaluation_unique_episodes": 8,
+  "final_held_out_seed_set_used": false,
+  "existing_evaluation_script": "PASS",
+  "same_fixed_seed_checkpoint_bytes_after_provenance_only_change": true,
+  "environment_unchanged_from_base": true,
+  "sampler_protocol_and_bootstrap_preserved": true,
+  "full_comparative_training_done": false
+}

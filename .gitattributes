@@ -1,0 +1,27 @@
+README.md text eol=lf
+INTEGRATION.md text eol=lf
+RESEARCH_LOG.md text eol=lf
+NEXT_STEPS.md text eol=lf
+IMPLEMENTATION_STATUS.md text eol=lf
+.gitattributes text eol=lf
+pyproject.toml text eol=lf
+replay.py text eol=lf
+train.py text eol=lf
+networks.py text eol=lf
+evaluate.py text eol=lf
+evaluation_data.py text eol=lf
+paired_stats.py text eol=lf
+provenance.py text eol=lf
+outage_replay/** text eol=lf
+examples/** text eol=lf
+scripts/** text eol=lf
+tools/** text eol=lf
+tests/** text eol=lf
+docs/** text eol=lf
+# Evidence and checkpoint manifests have byte-level hashes: preserve data bytes.
+validation/** -text whitespace=cr-at-eol
+runs/** -text whitespace=cr-at-eol
+*.png binary
+*.gif binary
+*.mp4 binary
+*.pt binary

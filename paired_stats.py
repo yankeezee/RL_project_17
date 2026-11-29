@@ -21,9 +21,13 @@ Examples:
 """
 import argparse
 import csv
+import json
+from pathlib import Path
 from collections import defaultdict
 
 import numpy as np
+from evaluation_data import read_episode_csv, validate_rows
+from provenance import file_sha256
 
 PRIMARY = {"a": "grouped", "b": "per", "train_regime": "burst25_L4", "condition": "burst25_L8"}
 # grouped vs. each baseline, plus mixture vs. PER (is a generic reduction of
@@ -34,15 +38,7 @@ METRICS = ("hit", "return", "miss", "timeout")
 
 
 def read_results(path):
-    with open(path, newline="") as f:
-        rows = list(csv.DictReader(f))
-    for r in rows:
-        r["train_seed"] = int(r["train_seed"])
-        r["eval_seed"] = int(r["eval_seed"])
-        r["hit"] = int(r["hit"])
-        r["return"] = float(r["return"])
-        r["missing_fraction"] = float(r["missing_fraction"])
-    return rows
+    return read_episode_csv(path)
 
 
 def metric_value(row, metric):
@@ -57,7 +53,7 @@ def metric_value(row, metric):
 
 def outcome_matrix(rows, method, train_regime, condition, metric="hit"):
     """Return ``H[k, e]`` and the sorted training / evaluation seed lists."""
-    cells = {(r["train_seed"], r["eval_seed"]): metric_value(r, metric) for r in rows
+    cells = {(r["train_seed"], r["eval_seed"]): metric_value(r, metric) for r in validate_rows(rows)
              if r["method"] == method and r["train_regime"] == train_regime
              and r["condition"] == condition}
     if not cells:
@@ -76,6 +72,10 @@ def hierarchical_bootstrap(a, b, n_boot=10_000, seed=0):
     """Paired two-level bootstrap replicates of ``mean(a) - mean(b)``."""
     if a.shape != b.shape:
         raise ValueError("paired matrices must have the same shape")
+    if a.ndim != 2 or 0 in a.shape or not np.isfinite(a).all() or not np.isfinite(b).all():
+        raise ValueError("paired matrices must be nonempty finite 2D arrays")
+    if not isinstance(n_boot, int) or isinstance(n_boot, bool) or n_boot <= 0:
+        raise ValueError("n_boot must be a positive integer")
     rng = np.random.default_rng(seed)
     n_k, n_e = a.shape
     d = a - b
@@ -89,6 +89,8 @@ def hierarchical_bootstrap(a, b, n_boot=10_000, seed=0):
 
 
 def compare(rows, a, b, train_regime, condition, metric="hit", n_boot=10_000, level=0.95):
+    if not 0 < level < 1:
+        raise ValueError("confidence level must be in (0,1)")
     Ha, ka, ea = outcome_matrix(rows, a, train_regime, condition, metric)
     Hb, kb, eb = outcome_matrix(rows, b, train_regime, condition, metric)
     if ka != kb or ea != eb:
@@ -114,7 +116,7 @@ def format_comparison(c):
 
 def summary(rows):
     groups = defaultdict(list)
-    for r in rows:
+    for r in validate_rows(rows):
         groups[(r["method"], r["train_regime"], r["condition"])].append(r)
     table = []
     for (m, t, c), rs in sorted(groups.items()):
@@ -131,6 +133,9 @@ def summary(rows):
 
 
 def print_summary(table):
+    if not table:
+        print("No evaluation rows")
+        return
     cols = list(table[0])
     print("  ".join(f"{c:>16}" for c in cols))
     for t in table:
@@ -151,9 +156,32 @@ def main():
     parser.add_argument("--condition", default=PRIMARY["condition"])
     parser.add_argument("--metric", default="hit", choices=METRICS)
     parser.add_argument("--n_boot", type=int, default=10_000)
+    parser.add_argument("--allow-partial", action="store_true",
+                        help="Diagnostic-only comparison with a partial seed grid; not the primary study")
     args = parser.parse_args()
 
     rows = read_results(args.results)
+    def check_study_grid(a, b, regime, condition):
+        if args.allow_partial:
+            print("DIAGNOSTIC PARTIAL-GRID ANALYSIS; not a completed primary comparison")
+            return
+        sidecar = Path(str(args.results) + ".manifest.json")
+        if not sidecar.exists():
+            parser.error("Formal comparisons require the evaluation provenance manifest; "
+                         "use --allow-partial only for labelled legacy diagnostics")
+        manifest = json.loads(sidecar.read_text(encoding="utf-8"))
+        if manifest.get("status") != "complete" or manifest.get("csv_sha256") != file_sha256(args.results):
+            parser.error("Evaluation is incomplete or CSV bytes differ from the validated manifest")
+        for method in (a, b):
+            _, training_ids, evaluation_ids = outcome_matrix(rows, method, regime, condition, args.metric)
+            if len(training_ids) != 3 or evaluation_ids != list(range(9_000_000, 9_000_100)):
+                parser.error("Formal comparisons require three training seeds and all 100 held-out IDs; "
+                             "use --allow-partial only for labelled diagnostics")
+            for training_id in training_ids:
+                identity = json.dumps([method, regime, training_id], separators=(",", ":"))
+                policy = manifest.get("policies", {}).get(identity, {})
+                if policy.get("experiment_kind") != "training" or not policy.get("verified_training_manifest"):
+                    parser.error("Formal comparisons require verified study checkpoints, not smoke/legacy policies")
     if args.summary:
         print_summary(summary(rows))
         return
@@ -167,8 +195,10 @@ def main():
                 print(f"skipping {a} - {b}: no common results")
                 continue
             for t, c in common:
+                check_study_grid(a, b, t, c)
                 print(format_comparison(compare(rows, a, b, t, c, args.metric, args.n_boot)))
         return
+    check_study_grid(args.a, args.b, args.train_regime, args.condition)
     print(format_comparison(compare(rows, args.a, args.b, args.train_regime, args.condition,
                                     args.metric, args.n_boot)))
 

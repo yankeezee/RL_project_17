@@ -1,0 +1,11 @@
+{
+  "run_id": "ddqn_uniform_burst25_L4_seed2",
+  "method": "uniform",
+  "synthetic": false,
+  "draws": 120,
+  "outage_draws": 61.0,
+  "expected_outage_draws_from_time_matched_occupancy": 63.72032967032967,
+  "allocation_difference": -0.022669413919413905,
+  "allocation_ratio": 0.957308292590389,
+  "note": "Comparison uses sum(batch_size * buffer_share_at_sampling), not final occupancy"
+}

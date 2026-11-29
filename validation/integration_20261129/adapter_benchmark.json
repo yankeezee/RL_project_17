@@ -1,0 +1,58 @@
+{
+  "synthetic": true,
+  "scope": "adapter operation cost only; no engine, learner or efficacy inference",
+  "capacity": 50000,
+  "observation_dimension": 49,
+  "batch_size": 64,
+  "beta": 0.7,
+  "warmup_batches": 20,
+  "measured_batches": 100,
+  "seed": 5413,
+  "numpy": "2.4.2",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "ndarray_bytes_including_observations": 27292896,
+  "memory_excludes": "Python overhead, batch temporaries and process RSS",
+  "same_final_priorities_for_shared_update_trace": true,
+  "methods": {
+    "uniform": {
+      "sampling_including_array_payload": {
+        "median_ms": 0.23844999668654054,
+        "p95_ms": 0.3742700180737301
+      },
+      "priority_refresh": {
+        "median_ms": 1.1834500037366524,
+        "p95_ms": 1.499024983786512
+      }
+    },
+    "per": {
+      "sampling_including_array_payload": {
+        "median_ms": 0.7472500001313165,
+        "p95_ms": 1.0792850021971385
+      },
+      "priority_refresh": {
+        "median_ms": 1.265399987460114,
+        "p95_ms": 1.6728149988921357
+      }
+    },
+    "mixture": {
+      "sampling_including_array_payload": {
+        "median_ms": 0.8457999938400462,
+        "p95_ms": 1.3303449915838428
+      },
+      "priority_refresh": {
+        "median_ms": 1.3336999982129782,
+        "p95_ms": 1.9408100110013038
+      }
+    },
+    "grouped": {
+      "sampling_including_array_payload": {
+        "median_ms": 0.7171500037657097,
+        "p95_ms": 0.9111649967962875
+      },
+      "priority_refresh": {
+        "median_ms": 1.1905499995918944,
+        "p95_ms": 1.4922049958840942
+      }
+    }
+  }
+}

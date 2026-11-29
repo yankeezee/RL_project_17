@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "synthetic": false,
+  "source_sha256": "4311da3dfaea39f46b242c7262ecdae28757f9b40761987302375c313856aa68",
+  "buffer_size": 64,
+  "buffer_outage_fraction": 0.421875,
+  "beta": 1.0,
+  "methods": {
+    "uniform": {
+      "expected_outage_mass": 0.421875,
+      "allocation_difference": 0.0,
+      "allocation_ratio": 1.0,
+      "probability_min": 0.015625,
+      "probability_max": 0.015625,
+      "effective_probability_support": 64.0,
+      "probability_quantiles": [
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625
+      ]
+    },
+    "per": {
+      "expected_outage_mass": 0.29034179883315814,
+      "allocation_difference": -0.13153320116684186,
+      "allocation_ratio": 0.6882175972341527,
+      "probability_min": 0.001173063601356527,
+      "probability_max": 0.07651572875972881,
+      "effective_probability_support": 24.17530364529534,
+      "probability_quantiles": [
+        0.001173063601356527,
+        0.006686323200471945,
+        0.00986591808485352,
+        0.013388802042392081,
+        0.07651572875972881
+      ]
+    },
+    "mixture": {
+      "expected_outage_mass": 0.35610839941657907,
+      "allocation_difference": -0.06576660058342093,
+      "allocation_ratio": 0.8441087986170763,
+      "probability_min": 0.008399031800678263,
+      "probability_max": 0.046070364379864406,
+      "effective_probability_support": 45.33115868461019,
+      "probability_quantiles": [
+        0.008399031800678263,
+        0.011155661600235973,
+        0.012745459042426759,
+        0.01450690102119604,
+        0.046070364379864406
+      ]
+    },
+    "grouped": {
+      "expected_outage_mass": 0.4218750000000001,
+      "allocation_difference": 1.1102230246251565e-16,
+      "allocation_ratio": 1.0000000000000002,
+      "probability_min": 0.0010496941535941724,
+      "probability_max": 0.11117955871403827,
+      "effective_probability_support": 25.526541058184957,
+      "probability_quantiles": [
+        0.0010496941535941724,
+        0.006499491224459332,
+        0.010265726438383022,
+        0.015586196627147941,
+        0.11117955871403827
+      ]
+    }
+  }
+}

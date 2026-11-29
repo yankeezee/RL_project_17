@@ -1,0 +1,11 @@
+{
+  "run_id": "ddqn_mixture_burst25_L4_seed2",
+  "method": "mixture",
+  "synthetic": false,
+  "draws": 120,
+  "outage_draws": 70.0,
+  "expected_outage_draws_from_time_matched_occupancy": 67.13744588744589,
+  "allocation_difference": 0.023854617604617562,
+  "allocation_ratio": 1.042637220923672,
+  "note": "Comparison uses sum(batch_size * buffer_share_at_sampling), not final occupancy"
+}
