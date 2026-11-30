@@ -1,0 +1,17 @@
+method,train_regime,train_seed,condition,eval_seed,return,hit,outcome,length,missing_fraction,fire_actions
+grouped,burst25_L4,2,clean,5000000,-0.135,0,miss,34,0.0,24
+grouped,burst25_L4,2,clean,5000001,-0.171,0,miss,43,0.0,33
+grouped,burst25_L4,2,burst25_L8,5000000,-0.135,0,miss,34,0.0,24
+grouped,burst25_L4,2,burst25_L8,5000001,-0.171,0,miss,43,0.0,33
+mixture,burst25_L4,2,clean,5000000,-0.171,0,miss,43,0.0,34
+mixture,burst25_L4,2,clean,5000001,-0.227,0,miss,57,0.0,48
+mixture,burst25_L4,2,burst25_L8,5000000,-0.171,0,miss,43,0.0,34
+mixture,burst25_L4,2,burst25_L8,5000001,-0.227,0,miss,57,0.070175,48
+per,burst25_L4,2,clean,5000000,-0.143,0,miss,36,0.0,26
+per,burst25_L4,2,clean,5000001,-0.171,0,miss,43,0.0,33
+per,burst25_L4,2,burst25_L8,5000000,-0.143,0,miss,36,0.0,26
+per,burst25_L4,2,burst25_L8,5000001,-0.171,0,miss,43,0.0,33
+uniform,burst25_L4,2,burst25_L8,5000000,-0.179,0,miss,45,0.0,35
+uniform,burst25_L4,2,burst25_L8,5000001,-0.227,0,miss,57,0.070175,48
+uniform,burst25_L4,2,clean,5000000,-0.179,0,miss,45,0.0,35
+uniform,burst25_L4,2,clean,5000001,-0.227,0,miss,57,0.0,48

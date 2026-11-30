@@ -84,3 +84,76 @@ Bootstrap estimand/общая pilot политика требуют решени
 Следующий шаг: review команды, общий pilot и решение об estimand; затем full
 training grid и frozen-policy evaluation. Новых изменений sampler/protocol
 для улучшения итогового held-out результата не вводилось.
+
+## Продолжение команды — 30 ноября 2026
+
+Подтянуты без merge-конфликтов29bbe9a (Linux/WSL runtime) и3b09a20 (общий
+100k pilot4 sampler, один training seed). User сообщил, что implementation
+части партнёров выполнены, и согласовал сохранение planned nested bootstrap с
+прозрачными ограничениями и выводами только о проверенной постановке.
+Три агента отдельно проверяют pilot, тесты и исследовательское описание;
+оркестратор интегрирует изменения и выполняет native parallel verification.
+
+### Цикл 1: интерпретация и маркировка bootstrap
+
+- Проблема: ограничения shared-case resampling не видны в CLI; format_comparison
+  жёстко печатал95%, даже если compare(level=.9) вычислял90% интервал.
+- Изменение: датированное решение docs/BOOTSTRAP_DECISION.md, metadata метода,
+  n_boot/seed/level и явные caveats в отчёте. Numerical sampler не менялся.
+- Проверка: baseline155 passed in14.87s; новые7 targeted checks passed in0.77s.
+  Неконстантные3×100 массивы, оба знака contrast и1001 bootstrap repeats сравнили
+  с прежним алгоритмом: replicates совпали точно.90% label/quantiles корректны.
+- Результат: сохранена численная процедура, исправлена ложная подпись уровня и
+  раскрыто, что CI не является training-only при fixed100 cases. Решение30Nov
+  после публикации pilot29Nov не выдаётся за новую preregistration.
+- Следующий шаг: проверить новую runtime/integration path и аудит pilot artifacts.
+
+### Цикл 2: настоящая parallel evaluation
+
+- Проблема: multiprocessing оставался непроверенной интеграцией на этом хосте.
+- Изменение: реализация pool не менялась; добавлены сохранённые acceptance
+  artifacts и воспроизводимые команды для serial/parallel сравнения.
+- Проверка: четыре исходных64-decision smoke-модели, clean иL8,2 pilot IDs,
+  по16 эпизодов с1 и2 worker. Все episode metrics совпали по полным keys;
+  completed2-worker resume не изменил ни одного CSV byte. Held-out не использован.
+- Результат: закрыта Windows native multiprocessing проверка.16 misses/0hits/
+  0timeouts здесь относятся к smoke-моделям и не являются оценкой100k pilot.
+  Linux/WSL локально не повторялся: зарегистрированных WSL distributions нет.
+  Non-Windows import path проверен изолированным unit test, без claim nativeLinux.
+- Следующий шаг: проверить фактически опубликованные pilot CSV/config/source
+  identities и явно отделить недоступные checkpoint/raw sources.
+
+### Цикл 3: воспроизводимый аудит опубликованного pilot
+
+- Проблема: статус описывал pilot как будущую задачу, а опубликованные сводки
+  могли быть ошибочно приняты за primaryL8 comparison либо начало300k run.
+- Изменение: scripts/audit_pilot.py проверяет16 артефактов, common config,
+  source fingerprints в checkout и recorded Git revision,100 log clocks/23751
+  updates, post-warm-up finite telemetry и согласованность loss/frozen summaries.
+  Missing .pt/raw diagnostics/frozen CSV отмечены явно. Обновлены README,
+  manuscript Section7 и NEXT_STEPS; добавлен график actual telemetry без CI.
+- Проверка: настоящий audit CLI завершилсяEXIT0; все11 declared source files
+  совпали с checkout и29bbe9a. Все4 config/clocks/summaries прошли проверки.
+  LF-normalization старого cfg объяснила отличие Windows/Linux config hashes;
+  binary/data hashes и asset guards не ослаблялись. Figure отрендерена и просмотрена.
+- Результат: по23751 обновлению взвешенные доли buffer/sample/expected уPER
+  .270293/.288184/.288311; уgrouped .270230/.270166/.270230. Это описательная
+  allocation-телеметрия разных collector buffers, не efficacy effect или CI.
+  В pilot beta1 к100k, в300k study beta.6 на100k; простой prefix equivalence нет.
+  User подтвердил, что отсутствующих файлов, вероятно, нет; старые модели не
+  восстанавливались задним числом и final held-out результаты не подбирались.
+- Следующий шаг: итоговый объединённый suite и публикация. Далее нужны новый
+  полный training/evaluation grid с сохранёнными артефактами и common budget;
+  недоступные pilot files не заменяются выдуманными результатами.
+
+Итог после трёх содержательных циклов: **178 passed in16.02s**,0 failures/errors/
+skips (baseline155 +7 reporting/runtime +16 pilot-audit cases). Проверка AST
+hierarchical_bootstrap против3b09a20 также показала полное совпадение. Первый
+targeted audit-test запуск остановился на ACL pytest temporary directory до
+выполнения тестов; повтор с доступным temp/разрешённым запуском дал16 passed,
+без изменения проверяемой реализации. Итоговый suite и XML сохранены отдельно.
+
+Новых изменений formulas/protocol и новых main runs не было. Следующий внешний
+этап — полный24-policy experiment с сохранёнными .pt/diagnostics и100 shared
+held-out cases. Существующий pilot ограничен доступными сводками; отсутствие
+его моделей не скрывается и не устраняется фиктивной реконструкцией.

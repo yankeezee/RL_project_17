@@ -29,6 +29,15 @@ Full comparative training, a 24-policy checkpoint grid and the primary
 grouped-minus-PER performance result are **not completed**. Smoke runs verify the
 pipeline; they do not establish improved policy performance.
 
+**30 November update:** Areg published a common 100,000-decision pilot for all
+four samplers in [results/areg_pilot](results/areg_pilot), using training seed 0
+and L4 bursts. Its 100-episode summaries use curve-reference seeds in L4, not the
+primary held-out L8 test. Checkpoints and raw replay/frozen-source files are not
+included in that upload. This pilot does not replace the planned study grid.
+The follow-up suite passed **178 tests**. Native Windows evaluation with one
+and two workers matched on all 16 episode records per invocation; these checks
+use the archived small smoke models, not the unavailable pilot checkpoints.
+
 ## Layout
 
 | Path | Purpose |
@@ -49,7 +58,7 @@ pipeline; they do not establish improved policy performance.
 
 [Integration contract](INTEGRATION.md) · [Research log](RESEARCH_LOG.md) ·
 [Remaining team tasks](NEXT_STEPS.md) · [Methods](docs/METHODS.md) ·
-[Research draft](docs/RESEARCH_DRAFT.md)
+[Research draft](docs/RESEARCH_DRAFT.md) · [Bootstrap decision](docs/BOOTSTRAP_DECISION.md)
 
 ## Setup and tests
 
@@ -142,10 +151,13 @@ verified study checkpoint provenance. Explicit --allow-partial is diagnostic
 analysis only. Unverified legacy weights require an explicit diagnostic flag;
 smoke checkpoints cannot be presented as study checkpoints.
 
-The nested paired bootstrap algorithm has not been replaced. Before main runs,
-the team must state whether uncertainty generalizes to new shared evaluation
-cases or conditions on the fixed set; this determines how shared-case dependence
-is interpreted. Three training seeds limit precision regardless.
+The team agreed on 30 November to keep the planned nested paired bootstrap and
+limit conclusions to the tested setup. Evaluation IDs are resampled independently
+within selected training rows, so shared-case dependence across rows is not
+preserved. Its interval must not be described as training-only uncertainty
+conditional on the fixed test set. Three training seeds limit precision.
+No crossed-bootstrap alternative was introduced or selected using the results;
+see [the recorded decision](docs/BOOTSTRAP_DECISION.md).
 
 ## Replay diagnostics and frozen analysis
 
@@ -153,6 +165,11 @@ is interpreted. Three training seeds limit precision regardless.
     python -m scripts.plot_diagnostics --frozen-analysis runs/study/ddqn_grouped_burst25_L4_seed0_frozen/analysis --output results/plots
     python -m scripts.synthetic_demo --output results/new_synthetic
     python -m scripts.benchmark_refresh --output results/refresh_benchmark.json
+
+Audit and plot the team's published pilot without evaluating the held-out set:
+
+    python -m scripts.audit_pilot
+    python -m scripts.plot_pilot --output results/pilot_telemetry.png
 
 Allocation compares observed draws with the group's occupancy at each sampling
 event. It never compares all past counts with only final occupancy. Loss logs
@@ -169,6 +186,9 @@ Always compare replay allocation with measured, time-matched tags.
 
 The final acceptance counts and actual commands are in
 [validation/integration_20261129/README.md](validation/integration_20261129/README.md).
+The [30 November follow-up](validation/team_followup_20261130/README.md) records
+the pilot audit, bootstrap reporting checks and matching native serial/parallel
+episode results (16 per invocation, pilot IDs only, original smoke models).
 Earlier main test scripts passed on the actual engine; the new tests also cover
 the previously failing duplicate/NaN/resume/terminal cases.
 
@@ -177,10 +197,11 @@ from before environment corrections. Their clean summary has mean return .15306
 above reported hit rate .13, inconsistent with correct kill accounting. They are
 not validated scores of the corrected pipeline and cannot supply a primary CI.
 
-Areg: review the integrated learner and run the shared pilot/training grid.
-Leon: review evaluation provenance and the complete seed grid, then validate
-multiprocessing on the target host. Together: fix the uncertainty estimand before
-confirmatory runs, record all configurations, and evaluate the final checkpoints.
+The implementation contributions and the common pilot are now available. Next:
+share the pilot checkpoint/raw diagnostic artifacts, record the common main-run
+budget, then execute the full training grid and paired evaluation. Keep the
+agreed bootstrap with its explicit limitations. Target-host validation remains
+necessary; a Windows check does not establish Linux/WSL or GPU behavior.
 
 Primary comparison remains **grouped minus PER hit rate after L4 burst training,
 tested on L8 bursts**. Support needs both a positive performance contrast and

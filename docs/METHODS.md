@@ -64,8 +64,9 @@ from its contribution to total minibatch loss (denominator: all draws). Across
 updates, allocation is compared with the sum of minibatch size times the buffer
 outage share at each sampling event, rather than with final buffer occupancy.
 Sampler timings exclude the environment and learner; priority-update and logging
-costs are benchmarked separately. Memory accounting reports ndarray metadata
-storage and excludes observation payloads and Python overhead.
+costs are benchmarked separately. Core-only memory accounting reports ndarray
+metadata and excludes observation payloads. The integrated array adapter includes
+its observation arrays; both measurements exclude Python overhead and RSS.
 
 We additionally log the sampler's exact group marginal probability at each
 sampling event. This distinguishes expected allocation from minibatch sampling
@@ -89,3 +90,14 @@ and evidence of PER's excess outage allocation must be assessed using the team's
 actual training and evaluation runs. Replay frequency and weighted loss are
 reported together; neither formula correctness nor synthetic allocation alone
 supports a claim of improved policy performance.
+
+On 30 November 2026, after publication of the exploratory pilot, the team retained
+the existing nested paired bootstrap and limited conclusions to the tested setup.
+Evaluation IDs are resampled independently within each selected training-row
+occurrence, while method pairing is preserved. The interval is not a training-
+only fixed-test-set interval and does not preserve shared-case dependence across
+training rows. Report it alongside individual training-seed differences and the
+limited empirical support of three seeds. This interpretation clarification is
+not claimed as a new preregistration before all pilot outcomes; see
+[BOOTSTRAP_DECISION.md](BOOTSTRAP_DECISION.md). No alternative bootstrap was selected
+using its observed confidence interval, and the resampling algorithm is unchanged.

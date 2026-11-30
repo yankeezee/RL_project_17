@@ -1,0 +1,29 @@
+{
+  "real_vizdoom": true,
+  "platform": "Windows",
+  "scope": "pipeline verification using original 64-decision smoke policies; not the 100k pilot or main study",
+  "workers": [
+    1,
+    2
+  ],
+  "episodes_per_invocation": 16,
+  "conditions": [
+    "clean",
+    "burst25_L8"
+  ],
+  "pilot_seed_ids": [
+    5000000,
+    5000001
+  ],
+  "same_episode_metrics_by_complete_key": true,
+  "completed_parallel_resume_changes_zero_csv_bytes": true,
+  "parallel_csv_sha256": "72d0d5b95784d4b8bf6406559a29ac5f47d093c246e08de538e3e565e3ab509e",
+  "final_held_out_seed_set_used": false,
+  "runtime_source_sha256": "c46b2d0047fdad2d3216bf10400d1526aa2ac72ba3b590bbe917b24f058b3a1e",
+  "evaluation_source_sha256": "14d2528ed9894bf4bedc73ea8ebaf2620c1950f0d32dd4caf93c9bd33b8627d8",
+  "serial_outcomes": {
+    "hit": 0,
+    "miss": 16,
+    "timeout": 0
+  }
+}

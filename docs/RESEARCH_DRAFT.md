@@ -1,6 +1,9 @@
 # Does prioritized replay oversample observation outages in ViZDoom?
 
-**Working research draft, 29 November 2026.** The initial audit below describes base main9056806; Section6 records the subsequent integrated implementation. Code audit target: `origin/main`
+**Working research draft, updated 30 November 2026.** Sections 3–5 describe the
+initial audit at main9056806; Section 6 records integration and Section 7 records
+the subsequently published common pilot and the bootstrap clarification.
+Initial code audit target: `origin/main`
 `90568060e8572afcdfd275bd1817f89dc6545dab`. This document separates the planned
 controlled experiment from legacy telemetry already committed to the repository.
 It is not a completed experimental paper. No primary grouped-versus-PER policy
@@ -14,15 +17,17 @@ We propose grouped proportional replay: select outage-tagged and other transitio
 according to their current buffer occupancy, while retaining TD-error
 prioritization within each group. The planned comparison uses a shared Double DQN
 learner in ViZDoom's `predict_position` scenario, with uniform replay and a
-uniform–PER mixture as controls. Two committed, single-seed PER logs provide
-preliminary evidence of excess outage allocation in one burst-training run: its
-last logged window contains a buffer tag share of 0.26765 and expected PER share
-of 0.30781. However, those artifacts predate environment corrections, lack complete
-checkpoint/configuration provenance, and do not compare grouped policies. Their
-policy summaries also contain a reward/hit accounting inconsistency. Thus they
-motivate further controlled measurements but do not establish the mechanism's
-performance consequence. We describe the implementation and remaining validation
-needed before the prespecified primary comparison can be reported.
+uniform–PER mixture as controls. A common exploratory pilot now provides
+100,000-decision training logs for each method using one training seed and L4
+bursts. Its final 100-episode curve-reference hit rates range from 0.05 to 0.09;
+these summaries are evaluated in L4 and do not constitute the primary held-out
+L8 comparison. The shared implementation passes short native-engine checks,
+while published pilot artifacts lack checkpoint binaries and raw replay sources
+needed for independent reconstruction. Earlier legacy PER telemetry predates
+environment corrections and is retained separately as motivation. Neither the
+pilot nor legacy data establish improved grouped-policy performance. We describe
+the implementation, descriptive allocation evidence and validation still needed
+before the planned primary comparison can be reported.
 
 ## 1. Introduction
 
@@ -160,11 +165,13 @@ as supporting outcomes.
 
 The current bootstrap code pairs method outcomes at both seed indices, but draws
 evaluation IDs independently within each resampled training row. Since evaluation
-IDs are also shared across training rows, the intended population/conditioning
-estimand and treatment of shared evaluation effects should be fixed before main
-runs. A crossed/common-index alternative must not be presented as an established
-replacement merely because it gives a different interval. Three training seeds
-will in any case sharply limit uncertainty precision.
+IDs are also shared across training rows, this procedure does not preserve
+cross-row shared-case dependence. On 30 November, after publication of the pilot,
+the team retained the existing procedure and limited conclusions to the tested
+setup. The interval is not training-only uncertainty conditional on the fixed
+test set. No crossed/common-index alternative was introduced or selected using
+interval results. Three training seeds sharply limit uncertainty precision.
+The chronology and interpretation are recorded in BOOTSTRAP_DECISION.md.
 
 Support for the proposed mechanism requires both a positive primary policy
 contrast and excess PER outage allocation on real logs. An interval spanning zero
@@ -390,9 +397,47 @@ The earlier five targeted failures describe the base commit, not unresolved
 failures of this implementation. Fresh full-budget comparative training, the
 three-training-seed policy grid and the primary held-out effect/CI remain absent.
 The legacy telemetry and its limitations in Section4 are retained unchanged.
-Before confirmatory runs, the team must still specify the uncertainty estimand
-for shared evaluation cases.
+The team's subsequent clarification retains the bootstrap with explicit
+limitations; see Section 7 and BOOTSTRAP_DECISION.md.
 
 Acceptance evidence: ../validation/integration_20261129/acceptance.json,
 pytest.xml, native_smoke.json and pilot_eval.csv. The research protocol has not
 been selected using these smoke outcomes.
+
+## 7. Common pilot and interpretation update — 30 November 2026
+
+Commit 3b09a20 publishes a common pilot at 100,000 decisions per sampler, all
+using burst25_L4 and training seed 0, with 23,751 optimizer updates each. Configs
+record source commit 29bbe9a and identical common settings. Final summaries
+use 100 curve-reference episodes (seed base 7,000,000) in L4, not held-out L8.
+
+| Sampler | Curve-reference hit rate | Mean return |
+|---|---:|---:|
+| Uniform | 0.05 | -0.07499 |
+| PER | 0.09 | 0.01842 |
+| Mixture | 0.05 | -0.02381 |
+| Grouped | 0.07 | -0.01195 |
+
+This table is descriptive, single-training-seed pilot evidence. Its differences
+cannot answer the primary L4-training/L8-testing question, support a three-seed
+CI, or select a preferred implementation. The pilot beta schedule reaches 1
+at 100,000 decisions; the unchanged 300,000-decision study schedule would be at
+0.6 at that point. Thus it is not simply the first third of a study training run.
+
+The upload contains four configs, four training CSVs, four final summaries and
+four frozen summaries. The source/config consistency and telemetry can be
+audited. Referenced checkpoint files, raw batch/per-draw diagnostics, episode
+outcomes and frozen source CSVs are not published. Their recorded hashes cannot
+be independently verified or used to regenerate evaluations without those files.
+
+Each collector-specific frozen summary computes all four sampler laws on its
+own source, but the four source hashes differ. These are within-buffer sampler
+counterfactuals, not matched policy outcomes or a single common collector buffer.
+Retain the distinction between allocation and learning effects.
+
+After this pilot was published, the team agreed to retain the planned nested
+paired bootstrap and restrict conclusions to the tested setup. This is a dated
+interpretation clarification, not a claim that the exact procedure was newly
+preregistered before all results. Test IDs are resampled independently within
+selected training rows; the shared-case limitation and three-seed limitation
+must accompany intervals. No primary held-out interval is computed from this pilot.

@@ -1,0 +1,31 @@
+{
+  "baseline_commit": "3b09a2032ef5b59bca9745138e1aecce7d1e16e8",
+  "tests": 178,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "seconds": 16.016,
+  "bootstrap_algorithm_ast_unchanged": true,
+  "bootstrap_reporting_only": true,
+  "published_pilot_files_audited": 16,
+  "declared_training_source_files_verified": 11,
+  "native_windows_serial_parallel_episode_metrics_equal": true,
+  "native_episodes_per_invocation": 16,
+  "native_workers": [
+    1,
+    2
+  ],
+  "completed_resume_csv_bytes_unchanged": true,
+  "final_held_out_used": false,
+  "hundred_k_pilot_checkpoint_binaries_available": false,
+  "full_study_grid_available": false,
+  "local_native_linux_rerun": false,
+  "new_full_training_run_started": false,
+  "source_sha256": {
+    "paired_stats.py": "64946a2d118c5d3e9a8114002d38d436d0fa7ae4d4f870684f8a3b47b25e2e40",
+    "scripts/audit_pilot.py": "a6311e202981d696bc04c178b4ba4372529fb6d6fea42d265eecd145ff4dcb8f",
+    "scripts/plot_pilot.py": "7add3ad72b4a05c013f12062d0e8f84c5c85e89009378f3fd1e0f60b3f008382",
+    "tools/vizdoom_runtime.py": "c46b2d0047fdad2d3216bf10400d1526aa2ac72ba3b590bbe917b24f058b3a1e"
+  },
+  "publication_note": "JUnit hostname omitted; no test cases or outcomes removed."
+}

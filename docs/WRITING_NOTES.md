@@ -80,3 +80,14 @@ long-channel missing fraction=.251. Эти числа добавлены тол�
 results. Текущий статус вынесен в Section6 черновика; Sections3/5 отражают
 исторический аудит main9056806. Не оставлять их как описание финального
 release без соответствующей редакции перед submission.
+
+## Обновление 30 ноября
+
+Подтянуты29bbe9a/3b09a20: Linux/WSL runtime и общий100k pilot4 методов.
+Section7 теперь описывает single-seedL4 pilot отдельно от legacy/smoke/main.
+Curve hit rates .05/.09/.05/.07 не являются primaryL8 comparison.
+Pilot beta1 к100k отличается от beta.6 на100k в300k study schedule.
+Недоступны .pt, raw diagnostics и frozen source: записанный hash не заменяет файл.
+Решение по bootstrap принято: сохранить nested algorithm, раскрыть shared-case
+ограничение, не называть CI fixed-test training-only и не обобщать за tested setup.
+Chronology: уточнение30Nov после опубликованного29Nov pilot; не preregistration.

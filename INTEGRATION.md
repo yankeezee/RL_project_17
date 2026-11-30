@@ -119,8 +119,12 @@ Stats reject identical as well as conflicting duplicate keys, so summary and
 comparison cannot silently use different row weights. Formal CLI comparisons
 require three training seeds, all 100 held-out IDs, matching provenance and
 verified study policies. `--allow-partial` is labelled diagnostic analysis only.
-The paired nested bootstrap algorithm is unchanged. The uncertainty estimand
-for shared evaluation cases remains a team decision before confirmatory runs.
+The paired nested bootstrap algorithm is unchanged. On 30 November the team
+agreed to retain it and limit conclusions to the tested setup. Within-row
+evaluation resampling does not preserve common-case dependence across training
+rows; its interval is not training-only uncertainty conditional on a fixed test
+set. Reports now identify the method, resample count, RNG seed and actual
+confidence level. See docs/BOOTSTRAP_DECISION.md for the decision chronology.
 
 Code fingerprints normalize UTF-8 source to LF, avoiding false differences from
 Git autocrlf. Checkpoints, config artifacts, CSV and assets retain exact byte hashes.

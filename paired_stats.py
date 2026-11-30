@@ -13,6 +13,11 @@ paired on both indices (same training seed numbers, same evaluation seeds).
 With three training seeds the outer level has very few distinct resamples, so
 the intervals are coarse (a limitation stated in the proposal).
 
+Interpretation decision, 30 November 2026: retain this planned analysis and
+limit claims to the tested setup. Independent within-row evaluation resampling
+does not preserve shared-case dependence across training rows. The interval is
+not a training-only interval conditional on the fixed evaluation set.
+
 Examples:
     python paired_stats.py results/eval.csv                 # primary comparison
     python paired_stats.py results/eval.csv --all           # all planned comparisons
@@ -101,17 +106,24 @@ def compare(rows, a, b, train_regime, condition, metric="hit", n_boot=10_000, le
             "metric": metric, "mean_a": Ha.mean(), "mean_b": Hb.mean(),
             "diff": (Ha - Hb).mean(), "ci_low": lo, "ci_high": hi,
             "resolved": bool(lo > 0 or hi < 0), "train_seeds": ka,
-            "seed_diffs": Ha.mean(axis=1) - Hb.mean(axis=1), "n_eval": len(ea)}
+            "seed_diffs": Ha.mean(axis=1) - Hb.mean(axis=1), "n_eval": len(ea),
+            "bootstrap_method": "nested_paired", "n_boot": n_boot,
+            "bootstrap_seed": 0, "confidence_level": level}
 
 
 def format_comparison(c):
     seeds = ", ".join(f"s{k}: {d:+.3f}" for k, d in zip(c["train_seeds"], c["seed_diffs"]))
     verdict = "resolved" if c["resolved"] else "unresolved (CI contains 0)"
+    percentage = 100 * c.get("confidence_level", .95)
     return (f"{c['a']} - {c['b']} | train {c['train_regime']} | test {c['condition']} | "
             f"{c['metric']}\n"
             f"  {c['a']} {c['mean_a']:.3f}  {c['b']} {c['mean_b']:.3f}  "
-            f"diff {c['diff']:+.3f}  95% CI [{c['ci_low']:+.3f}, {c['ci_high']:+.3f}]  {verdict}\n"
-            f"  seed-level differences: {seeds}  ({c['n_eval']} eval seeds)")
+            f"diff {c['diff']:+.3f}  {percentage:g}% nested paired bootstrap CI "
+            f"[{c['ci_low']:+.3f}, {c['ci_high']:+.3f}]  {verdict}\n"
+            f"  seed-level differences: {seeds}  ({c['n_eval']} eval seeds)\n"
+            f"  bootstrap: {c.get('n_boot', 10_000)} resamples, seed {c.get('bootstrap_seed', 0)}\n"
+            "  scope: tested setup; shared-case dependence across training rows is not preserved.\n"
+            "  Test cases are resampled within each row; this is not training-only uncertainty.")
 
 
 def summary(rows):

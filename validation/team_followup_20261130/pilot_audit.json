@@ -1,0 +1,391 @@
+{
+  "schema_version": 1,
+  "scope": "common100k_pilot_descriptive_audit",
+  "efficacy_inference": false,
+  "final_held_out_used": false,
+  "common_settings": {
+    "schema_version": 1,
+    "experiment_kind": "pilot",
+    "status": "complete",
+    "seed": 0,
+    "condition": "burst25_L4",
+    "training_steps": 100000,
+    "gamma": 0.99,
+    "learning_rate": 0.0001,
+    "batch_size": 64,
+    "buffer_capacity": 50000,
+    "learning_starts": 5000,
+    "train_every": 4,
+    "target_sync_every": 1000,
+    "log_every": 1000,
+    "eval_episodes": 100,
+    "curve_seed_base": 7000000,
+    "evaluation_scope": "curve reference, same condition; not held-out",
+    "architecture": [
+      64,
+      64
+    ],
+    "alpha": 0.6,
+    "epsilon": 1e-06,
+    "initial_raw_priority": 1.000001,
+    "sampling": "with replacement",
+    "duplicate_reduction": "max absolute TD",
+    "weight_normalization": "whole current buffer",
+    "loss_reduction": "batch mean",
+    "rng_ownership": "caller Generator shared with exploration, as in existing learner",
+    "git_commit": "29bbe9a9c1cb2b46ade5d09702365723ee72aea7",
+    "git_worktree_dirty": false,
+    "source_fingerprint_kind": "sha256-utf8-lf",
+    "source_sha256": {
+      "train.py": "1ecfac9de070b7fe38bb17ae4b86df61c8d15bf15d0f061def0170ee5deceb08",
+      "replay.py": "cc0e4fc8e9be77a6b22d74655136fe6a097f81a5599133bbc8eaa4f9db63be01",
+      "networks.py": "e1d0ee3ef333a99fbc18970fac9ba1806a94743f5393ce7fb6daaae6c63d0a01",
+      "env/doom_env.py": "829f43b9e0e641d47e8f84599484fb204e052eb1a6f4ad2fe794f401c9c2b6b8",
+      "env/outage.py": "913681defb824375c0511bd34e57b4fc4cbe8acdbb27ebc82742c889fe672f3f",
+      "env/seeds.py": "c460e50ce24d6652787d2c72c2bf0a73e31b45a57725e031320c38e7272721a9",
+      "provenance.py": "7f2b341c576092a8168deec86826fdfea7bd9d3082e2a6304aabc75acfb3b7b4",
+      "outage_replay/__init__.py": "9817dd2d993b1f7e3c875c0a0afef5a488cdefee004cecdd5605de54da5bec97",
+      "outage_replay/buffer.py": "ab52ebf87cce0040ba90881c0f5fdf9c20a09ab6458bf7d57ffe99fadd63669d",
+      "outage_replay/diagnostics.py": "2852787b7992bffee3742714f791e6cc159e5275593daa4cbdbf794b40b5b9ae",
+      "outage_replay/frozen.py": "a2346692b9d1a35e6ee19ec6aa654b01a3f07687796eb4c6ebd42c02c5a94043"
+    },
+    "assets_sha256": {
+      "predict_position.cfg": "5e97217a17d5285d80c9c7351cb69562c5ff005423780c352e5c507951e08f6f",
+      "predict_position.wad": "a5a1bdbbfdbef2a505b496f6889d06751ba3431a50ec382fb303fcc4066917a6",
+      "freedoom2.wad": "a8772e088847032510d97ba2312406a6998f21cbab44d4ff10696faa9c0ecd4b"
+    },
+    "software": {
+      "python": "3.11.18 (main, Oct 26 2026, 18:19:35) [GCC 14.3.0]",
+      "numpy": "2.4.6",
+      "torch": "2.15.0+cpu",
+      "vizdoom": "1.3.3",
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35"
+    },
+    "ndarray_bytes_including_observations": 27292896,
+    "optimizer_steps": 23751
+  },
+  "source_checks": {
+    "checkout_matches": true,
+    "recorded_git_sources_checked": true,
+    "normalized_source_sha256": {
+      "train.py": "1ecfac9de070b7fe38bb17ae4b86df61c8d15bf15d0f061def0170ee5deceb08",
+      "replay.py": "cc0e4fc8e9be77a6b22d74655136fe6a097f81a5599133bbc8eaa4f9db63be01",
+      "networks.py": "e1d0ee3ef333a99fbc18970fac9ba1806a94743f5393ce7fb6daaae6c63d0a01",
+      "env/doom_env.py": "829f43b9e0e641d47e8f84599484fb204e052eb1a6f4ad2fe794f401c9c2b6b8",
+      "env/outage.py": "913681defb824375c0511bd34e57b4fc4cbe8acdbb27ebc82742c889fe672f3f",
+      "env/seeds.py": "c460e50ce24d6652787d2c72c2bf0a73e31b45a57725e031320c38e7272721a9",
+      "provenance.py": "7f2b341c576092a8168deec86826fdfea7bd9d3082e2a6304aabc75acfb3b7b4",
+      "outage_replay/__init__.py": "9817dd2d993b1f7e3c875c0a0afef5a488cdefee004cecdd5605de54da5bec97",
+      "outage_replay/buffer.py": "ab52ebf87cce0040ba90881c0f5fdf9c20a09ab6458bf7d57ffe99fadd63669d",
+      "outage_replay/diagnostics.py": "2852787b7992bffee3742714f791e6cc159e5275593daa4cbdbf794b40b5b9ae",
+      "outage_replay/frozen.py": "a2346692b9d1a35e6ee19ec6aa654b01a3f07687796eb4c6ebd42c02c5a94043"
+    }
+  },
+  "runs": {
+    "uniform": {
+      "curve_reference_hit_rate": 0.05,
+      "curve_reference_return": -0.07499000000000008,
+      "curve_reference_episodes": 100,
+      "training_seconds": 337.5481477940011,
+      "log_rows": 100,
+      "post_warmup_windows": 96,
+      "optimizer_steps": 23751,
+      "optimizer_weighted_allocation_and_loss": {
+        "buffer_outage_fraction": 0.2690321693141186,
+        "sample_outage_fraction": 0.2689235453244074,
+        "expected_outage_fraction": 0.2690321693141186,
+        "outage_weighted_loss": 0.0006509375488637955,
+        "clean_weighted_loss": 0.001876880944703589
+      },
+      "last_logged_window": {
+        "buffer_outage_fraction": 0.26975167999999994,
+        "sample_outage_fraction": 0.2678125,
+        "expected_outage_fraction": 0.26975167999999994,
+        "oversampling_ratio": 0.9928112403229521,
+        "expected_oversampling_ratio": 1.0,
+        "loss": 0.0015092488990921993,
+        "mean_abs_td_error": 0.01719465297088027,
+        "mean_q": 0.0830496892631054,
+        "outage_td_error": 0.017176979222881045,
+        "clean_td_error": 0.01724366131857178,
+        "outage_weighted_loss": 0.0003287337942438153,
+        "clean_weighted_loss": 0.0011805150874706553,
+        "sampler_seconds": 0.00017423313586914445,
+        "priority_update_seconds": 0.0006790167720027966
+      },
+      "max_expected_share_minus_buffer_share_abs": 0.0,
+      "frozen_summary": {
+        "source_sha256": "be8443f1e65f95d2d703a9d9351cdb5c627ea43154dd4b1569923ba2a4e50f27",
+        "buffer_outage_fraction": 0.26962,
+        "expected_masses_same_reported_source": {
+          "uniform": 0.26962,
+          "per": 0.2757901784185874,
+          "mixture": 0.2727050892092937,
+          "grouped": 0.26962
+        }
+      },
+      "artifact_inventory": {
+        "checkpoint_present": false,
+        "checkpoint_hash_verified": null,
+        "frozen_source_present": false,
+        "frozen_source_hash_verified": null,
+        "frozen_metadata_present": false,
+        "probabilities_csv_present": false,
+        "per_update_diagnostics_present": false,
+        "per_draw_diagnostics_present": false
+      }
+    },
+    "per": {
+      "curve_reference_hit_rate": 0.09,
+      "curve_reference_return": 0.018419999999999957,
+      "curve_reference_episodes": 100,
+      "training_seconds": 339.8337753090018,
+      "log_rows": 100,
+      "post_warmup_windows": 96,
+      "optimizer_steps": 23751,
+      "optimizer_weighted_allocation_and_loss": {
+        "buffer_outage_fraction": 0.2702929118404323,
+        "sample_outage_fraction": 0.2881839185718496,
+        "expected_outage_fraction": 0.28831098597352517,
+        "outage_weighted_loss": 3.16410725579095e-05,
+        "clean_weighted_loss": 9.14139596503306e-05
+      },
+      "last_logged_window": {
+        "buffer_outage_fraction": 0.26892343999999996,
+        "sample_outage_fraction": 0.2926875,
+        "expected_outage_fraction": 0.29296178395363043,
+        "oversampling_ratio": 1.0883673806939256,
+        "expected_oversampling_ratio": 1.0893873139270809,
+        "loss": 5.47431169252377e-06,
+        "mean_abs_td_error": 0.06563992157578469,
+        "mean_q": 0.14258112549781798,
+        "outage_td_error": 0.05942470721722344,
+        "clean_td_error": 0.06818898481488718,
+        "outage_weighted_loss": 1.3379401549298252e-06,
+        "clean_weighted_loss": 4.136371501203291e-06,
+        "sampler_seconds": 0.0003796480199525831,
+        "priority_update_seconds": 0.0006878409842029214
+      },
+      "max_expected_share_minus_buffer_share_abs": 0.028624581164614027,
+      "frozen_summary": {
+        "source_sha256": "06643af2660ab697fb734e714b5ea051dcef504862003b967244b4886e887f98",
+        "buffer_outage_fraction": 0.26946,
+        "expected_masses_same_reported_source": {
+          "uniform": 0.26946000000000003,
+          "per": 0.29351172232518163,
+          "mixture": 0.2814858611625909,
+          "grouped": 0.26946
+        }
+      },
+      "artifact_inventory": {
+        "checkpoint_present": false,
+        "checkpoint_hash_verified": null,
+        "frozen_source_present": false,
+        "frozen_source_hash_verified": null,
+        "frozen_metadata_present": false,
+        "probabilities_csv_present": false,
+        "per_update_diagnostics_present": false,
+        "per_draw_diagnostics_present": false
+      }
+    },
+    "mixture": {
+      "curve_reference_hit_rate": 0.05,
+      "curve_reference_return": -0.02381000000000005,
+      "curve_reference_episodes": 100,
+      "training_seconds": 295.23227672699795,
+      "log_rows": 100,
+      "post_warmup_windows": 96,
+      "optimizer_steps": 23751,
+      "optimizer_weighted_allocation_and_loss": {
+        "buffer_outage_fraction": 0.27055614312732795,
+        "sample_outage_fraction": 0.2789547019072881,
+        "expected_outage_fraction": 0.27852691988202066,
+        "outage_weighted_loss": 0.000604254065324123,
+        "clean_weighted_loss": 0.0016982441214182943
+      },
+      "last_logged_window": {
+        "buffer_outage_fraction": 0.26902616,
+        "sample_outage_fraction": 0.278,
+        "expected_outage_fraction": 0.28355831022118566,
+        "oversampling_ratio": 1.0333567560864714,
+        "expected_oversampling_ratio": 1.0540176101134018,
+        "loss": 0.0009892474645166658,
+        "mean_abs_td_error": 0.04484615082293749,
+        "mean_q": 0.15022736835479736,
+        "outage_td_error": 0.0505518039819152,
+        "clean_td_error": 0.04243744160577826,
+        "outage_weighted_loss": 0.00031486782604844523,
+        "clean_weighted_loss": 0.0006743796381061364,
+        "sampler_seconds": 0.0003319168038869975,
+        "priority_update_seconds": 0.0004659905918233562
+      },
+      "max_expected_share_minus_buffer_share_abs": 0.015822743062167854,
+      "frozen_summary": {
+        "source_sha256": "198854b1eff43fe27db718a0d1090fc7cdc423f99c791a71c88761be09913baa",
+        "buffer_outage_fraction": 0.26928,
+        "expected_masses_same_reported_source": {
+          "uniform": 0.26928,
+          "per": 0.29940149343002687,
+          "mixture": 0.2843407467150134,
+          "grouped": 0.26928
+        }
+      },
+      "artifact_inventory": {
+        "checkpoint_present": false,
+        "checkpoint_hash_verified": null,
+        "frozen_source_present": false,
+        "frozen_source_hash_verified": null,
+        "frozen_metadata_present": false,
+        "probabilities_csv_present": false,
+        "per_update_diagnostics_present": false,
+        "per_draw_diagnostics_present": false
+      }
+    },
+    "grouped": {
+      "curve_reference_hit_rate": 0.07,
+      "curve_reference_return": -0.01195000000000005,
+      "curve_reference_episodes": 100,
+      "training_seconds": 215.30116760700184,
+      "log_rows": 100,
+      "post_warmup_windows": 96,
+      "optimizer_steps": 23751,
+      "optimizer_weighted_allocation_and_loss": {
+        "buffer_outage_fraction": 0.2702296904909707,
+        "sample_outage_fraction": 0.27016625615763545,
+        "expected_outage_fraction": 0.2702296904909707,
+        "outage_weighted_loss": 3.119670524773136e-05,
+        "clean_weighted_loss": 8.860300916900858e-05
+      },
+      "last_logged_window": {
+        "buffer_outage_fraction": 0.26840968,
+        "sample_outage_fraction": 0.2684375,
+        "expected_outage_fraction": 0.26840968,
+        "oversampling_ratio": 1.0001036475286584,
+        "expected_oversampling_ratio": 1.0,
+        "loss": 6.2578212910011645e-06,
+        "mean_abs_td_error": 0.07345519678294658,
+        "mean_q": 0.16342430037260056,
+        "outage_td_error": 0.07253066145224069,
+        "clean_td_error": 0.0739011488712297,
+        "outage_weighted_loss": 1.8044080792458022e-06,
+        "clean_weighted_loss": 4.4534131777444965e-06,
+        "sampler_seconds": 0.00034647712382138705,
+        "priority_update_seconds": 0.00048714847989322153
+      },
+      "max_expected_share_minus_buffer_share_abs": 0.0,
+      "frozen_summary": {
+        "source_sha256": "895638c45f8d70227ae18864b9ed041084e728b3e419d6fdeb664f5e6e75c4c8",
+        "buffer_outage_fraction": 0.26856,
+        "expected_masses_same_reported_source": {
+          "uniform": 0.26856,
+          "per": 0.298450844239086,
+          "mixture": 0.28350542211954305,
+          "grouped": 0.26856
+        }
+      },
+      "artifact_inventory": {
+        "checkpoint_present": false,
+        "checkpoint_hash_verified": null,
+        "frozen_source_present": false,
+        "frozen_source_hash_verified": null,
+        "frozen_metadata_present": false,
+        "probabilities_csv_present": false,
+        "per_update_diagnostics_present": false,
+        "per_draw_diagnostics_present": false
+      }
+    }
+  },
+  "limitations": [
+    "One training seed and burst25_L4 training regime only; not the full planned study.",
+    "Summary outcomes use curve-reference seeds 7000000..7000099 in L4, not held-out L8.",
+    "The 100k pilot anneals beta to 1 by 100k; it is not a 100k prefix of the planned 300k beta clock.",
+    "No efficacy CI, method ranking or bootstrap alteration is performed.",
+    "Internal checks and Git provenance do not recreate unshared checkpoints or raw experience."
+  ],
+  "artifact_checks": {
+    "files_audited": 16,
+    "git_head_text_checked": true,
+    "comparison_normalization": "utf8-lf (Git may convert CSV/JSON newlines)",
+    "sha256": {
+      "results/areg_pilot/ddqn_uniform_burst25_L4_seed0_config.json": {
+        "working_bytes_sha256": "bce04486211b432874cfe36536f01115acca8e80f5aef79638a9a2c4699491ac",
+        "utf8_lf_sha256": "a1ebc4987b1994558f1df6e0dddb7c3cced0fca9e75726f21e1bf5fbc31c78f7"
+      },
+      "results/areg_pilot/ddqn_uniform_burst25_L4_seed0_logs.csv": {
+        "working_bytes_sha256": "8de905aca2eaa4cf0e533e9edbb15db80db09de7c4b16c4642b7ad0aea084f9e",
+        "utf8_lf_sha256": "1eebdc42597b198c105bb916ca31568c17acd5c818f9d5d1b22186c5a4602cbe"
+      },
+      "results/areg_pilot/ddqn_uniform_burst25_L4_seed0_summary.csv": {
+        "working_bytes_sha256": "4e1bd42bef998843472f714ce31d8d6d18470cc73fe2d3f5a6db5dd8c1ed4ca2",
+        "utf8_lf_sha256": "ea92c1daa2d6e6463bf56fbcc02a7e8adc29d1f49c96cc9522d8be862d9c4d08"
+      },
+      "results/areg_pilot/ddqn_uniform_burst25_L4_seed0_frozen/summary.json": {
+        "working_bytes_sha256": "14594821a2ec14822f2d3451fb6ff9c6c7cd03899a8f2fe905f251877cb508b0",
+        "utf8_lf_sha256": "3788e606c870c9fc343a097e44183f5cadcf1f0c2b3634a98cb9927ce3411966"
+      },
+      "results/areg_pilot/ddqn_per_burst25_L4_seed0_config.json": {
+        "working_bytes_sha256": "bb4f03e30695a3d7860c0e380b6d91715cd40ec8eeb1d202d611836e28995c2e",
+        "utf8_lf_sha256": "8d7613409e4874dcc7793397dec0046b9d9bf342716a9043bf7d347af7ceed7d"
+      },
+      "results/areg_pilot/ddqn_per_burst25_L4_seed0_logs.csv": {
+        "working_bytes_sha256": "42c8cfdf3167364f17b0cf2318822c45a10d0e1ce0d85f762127fabb1a00d78a",
+        "utf8_lf_sha256": "2e4421df9a18eb460d6b2b21a4f99728bb50664e3f5b45ec210029442bd35a16"
+      },
+      "results/areg_pilot/ddqn_per_burst25_L4_seed0_summary.csv": {
+        "working_bytes_sha256": "ab77cb83c1b39fb210d7105f8805a7c7c1b11bd71909be1c5fa13222dd5b9d9e",
+        "utf8_lf_sha256": "fe62d6ea5eacc1556770397741b16bcd17ef09e5514e33525720ac1b9ecd945a"
+      },
+      "results/areg_pilot/ddqn_per_burst25_L4_seed0_frozen/summary.json": {
+        "working_bytes_sha256": "5ba1dd0bdaaeb28658fe202a25668d6942e89bc7e80c00c2c8e960f59b2f73e2",
+        "utf8_lf_sha256": "7509917988ac2b3b789127c4b61d7dc7f986e67eb93cb19d064295be3e2a69a3"
+      },
+      "results/areg_pilot/ddqn_mixture_burst25_L4_seed0_config.json": {
+        "working_bytes_sha256": "238c05bfec73af6ce39482779e4de2b8d639fcf6d2d822c59bbdd53c00952ec1",
+        "utf8_lf_sha256": "658474cc249547c7ef4fe0e2f6b0097aee346a1c7f2abf3dbf413483bcd28d2d"
+      },
+      "results/areg_pilot/ddqn_mixture_burst25_L4_seed0_logs.csv": {
+        "working_bytes_sha256": "c16cd64087cfa6f7559708926edfe910b49704a96357e25a5905989e9bd525a1",
+        "utf8_lf_sha256": "753b43c5afda4a156e9faa292768f8446357dc0eeab5adef820bc9dbcb61d33d"
+      },
+      "results/areg_pilot/ddqn_mixture_burst25_L4_seed0_summary.csv": {
+        "working_bytes_sha256": "60896857c0ed0165a2924eb33f488cfe7b64afa2687dad170f870095c525631d",
+        "utf8_lf_sha256": "e3475ab8f0f27a87801fdca3eaafba529c46976a1cd354c5281fda410b28182b"
+      },
+      "results/areg_pilot/ddqn_mixture_burst25_L4_seed0_frozen/summary.json": {
+        "working_bytes_sha256": "de3f2f67d260892e11d6fb90178a3ad31d15fc0efe318e96e1b3e187ddd71863",
+        "utf8_lf_sha256": "558955f4942eea4727ccdc4b0c5cdaae5bfd7f1b4e44f49152a0042723dda428"
+      },
+      "results/areg_pilot/ddqn_grouped_burst25_L4_seed0_config.json": {
+        "working_bytes_sha256": "f3ba7edf9773b048fa89e302f1ef4e18faee9d63ae174c44de1f10a4fa563876",
+        "utf8_lf_sha256": "53f9bd6dc31a3dc8535dd5521b197309f3cab951d6ffef475525f352630fc829"
+      },
+      "results/areg_pilot/ddqn_grouped_burst25_L4_seed0_logs.csv": {
+        "working_bytes_sha256": "df64ae52852cebb220fe162d572198bb1483415eb302bbd4b5d6bbe16c2df35b",
+        "utf8_lf_sha256": "4b6ddcbac4a549be1b2778b64b5bf2ac02277790107cd99be51865c6efb3bacb"
+      },
+      "results/areg_pilot/ddqn_grouped_burst25_L4_seed0_summary.csv": {
+        "working_bytes_sha256": "ba735d9bd6740ce9fa415b4474540c788e897aaa1b77ce9d8ec0d99dfc5379d3",
+        "utf8_lf_sha256": "e5181091a8f403ec67ff790253ef70a0c0b443cded86fefde1ec9079a6f71346"
+      },
+      "results/areg_pilot/ddqn_grouped_burst25_L4_seed0_frozen/summary.json": {
+        "working_bytes_sha256": "0283fba4639628758dbd2d7924f71ee8d077c526c2cda55561cfad02690d1b44",
+        "utf8_lf_sha256": "b99f7ad919f08aaada95ea890b987d598773c8cd1eee9e26e0aa57d0effb911d"
+      }
+    }
+  },
+  "beta_schedule_note": {
+    "pilot_beta_at_100k": 1.0,
+    "planned_300k_beta_at_100k": 0.6,
+    "identical_across_four_pilot_runs": true
+  },
+  "cfg_line_endings_check": {
+    "status": "reference_checked",
+    "reference_git_object": "fb51054:demo/output/run1/predict_position.cfg",
+    "reference_raw_sha256": "6c3c0e2c88b011deb1f7421645a841f3eaf4f547d1d050a420ddea129e5753c9",
+    "reference_lf_sha256": "5e97217a17d5285d80c9c7351cb69562c5ff005423780c352e5c507951e08f6f",
+    "pilot_cfg_sha256": "5e97217a17d5285d80c9c7351cb69562c5ff005423780c352e5c507951e08f6f",
+    "byte_count": 912,
+    "crlf_count": 35,
+    "line_endings_explain_difference": true
+  }
+}
