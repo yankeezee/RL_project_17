@@ -1,0 +1,128 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=17mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,booktabs,graphicx}
+\usepackage[colorlinks=true,urlcolor=blue]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{document}
+{\Large\bfseries Grouped prioritized replay under observation outages}\par
+{\large ViZDoom results and defense materials}\par
+2 December 2026 \hfill Anastasiia Ianke, Areg Barseghyan, Leon Zhu
+
+\section*{Question and method}
+Does standard prioritized experience replay (PER) give outage transitions more
+draws than their share of the replay buffer, and does controlling that share
+improve performance on longer bursts? All policies use Double DQN. A transition
+is marked when an injected outage affects its current or nonterminal next
+observation. With priority \(u_i=(|\delta_i|+\epsilon)^\alpha\), buffer size \(N\),
+and outage group \(G_{c_i}\) for transition \(i\), the two sampling rules are
+\[
+ P_{\mathrm{PER}}(i)=\frac{u_i}{\sum_j u_j},
+ \qquad
+ P_{\mathrm{grouped}}(i)=\frac{|G_{c_i}|}{N}
+                 \frac{u_i}{\sum_{j\in G_{c_i}}u_j}.
+\]
+Grouped PER preserves group shares in expectation and prioritizes within each
+group. The two controls are uniform replay and a 50/50 uniform--PER mixture.
+
+\section*{Experiments}
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Series & Learning rate & Target copy (updates) & Training seeds & Episodes\\
+\midrule
+Leon, Kaggle & \(2.5\times10^{-4}\) & 250 & 0--2 & 10,000\\
+Anastasiia, laptop & \(1.0\times10^{-4}\) & 1,000 & 3--5 & 4,800\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both series use 300,000 decisions and 73,751 optimizer updates per run at
+source revision \texttt{680a144}. Kaggle covers 24 learned policies trained in
+clean and L4 conditions, with 9,600 learned and 400 random-reference episodes.
+The archived laptop series covers 12 L4-trained policies. Each policy uses the
+same 100 held-out IDs per condition. The Kaggle learner was selected using
+pilot cases and its settings were shared by all methods. It was launched before
+team confirmation was recorded. Settings, training seeds and platform differ
+between series, so results are reported separately.
+
+\section*{Primary result and L8 controls}
+Training uses L4 bursts and testing uses L8 bursts. The primary contrast is
+grouped PER minus standard PER in hit rate.
+
+\begin{center}
+\small\input{comparisons.tex}
+\end{center}
+
+Grouped recorded 65/300 hits versus 51/300 on Kaggle and 43/300 versus
+42/300 on the laptop. Both primary intervals include zero. The planned nested
+paired percentile bootstrap uses 10,000 resamples and three training seeds
+per series. It resamples the shared test cases independently within training
+rows and does not preserve their dependence across rows. The secondary
+contrasts are descriptive and have no multiplicity correction.
+
+\clearpage
+\section*{Replay allocation}
+\begin{center}
+\includegraphics[width=.90\linewidth]{grouped_per_scheme.png}
+\end{center}
+The table averages the three training-seed values within each sampler and
+series. Replay share is the fraction of realized draws marked as outages.
+Buffer share is time-matched to those draws.
+
+\begin{center}
+\small\input{allocation.tex}
+\end{center}
+
+\begin{center}
+\includegraphics[width=.96\linewidth]{replay_allocation.png}
+\end{center}
+
+Standard PER oversampled outage transitions on every training seed in both
+series. Grouped PER's observed shares were close to the buffer shares, consistent
+with the sampling law. The mixture reduced the excess allocation. Replay
+frequency and importance-weighted loss describe different properties. The
+episode evaluation leaves the policy benefit unresolved.
+
+\clearpage
+\section*{Kaggle held-out results}
+Each row contains 300 episodes, 100 per training seed. The same 100 test IDs
+are shared across methods. The random reference recorded 7/100 hits in each
+test condition.
+
+\subsection*{Trained with clean observations}
+\begin{center}\small\input{kaggle_clean.tex}\end{center}
+Grouped and standard PER use the same sampling law with one group. For every
+clean training seed, their archived paired episode metrics agree in all four
+test conditions.
+
+\subsection*{Trained with L4 bursts}
+\begin{center}\small\input{kaggle_L4.tex}\end{center}
+
+\clearpage
+\section*{Laptop held-out results}
+All archived laptop policies in this report were trained with L4 bursts.
+The table reports 300 episodes per method and test condition.
+
+\begin{center}\small\input{laptop_L4.tex}\end{center}
+
+\section*{Video demonstrations}
+The eight recordings use learned grouped PER and standard PER. Both series
+use their first training seed and the three lowest held-out L8 IDs
+(9000000--9000002) without selecting for hits. Case 9000005 was added to
+illustrate a Kaggle PER hit in an episode with outages. Both columns share
+the scenario and outage process up to the earlier termination. The video
+shows the simulator from an observer viewpoint and marks whether the policy
+received a new observation. The learned policies receive feature vectors.
+All filmed episode metrics were checked against the corresponding held-out CSV.
+
+\section*{Evidence and reproduction}
+\begin{itemize}
+  \item \href{https://github.com/yankeezee/RL_project_17/tree/defense-results/results/final}{Kaggle run configs, checkpoints, raw episodes, replay allocation and plots}.
+  \item \href{https://github.com/yankeezee/RL_project_17/tree/defense-results/results/final/report}{Kaggle learning curves, wall-clock costs and all 128 planned comparisons}.
+  \item \href{https://github.com/yankeezee/RL_project_17/tree/defense-results/validation/study_l4_20261202}{Laptop checkpoints, raw episodes, statistics, training logs and frozen replay data}.
+  \item \href{https://github.com/yankeezee/RL_project_17/tree/defense-results/validation/defense_20261202/videos}{Paired videos and per-episode verification records}.
+\end{itemize}
+\end{document}

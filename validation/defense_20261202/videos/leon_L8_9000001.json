@@ -1,0 +1,232 @@
+{
+  "checkpoint_source_commit": "8106cec",
+  "series": "leon",
+  "eval_seed": 9000001,
+  "train_seed": 0,
+  "train_regime": "burst25_L4",
+  "test_condition": "burst25_L8",
+  "assets_sha256": {
+    "predict_position.cfg": "5e97217a17d5285d80c9c7351cb69562c5ff005423780c352e5c507951e08f6f",
+    "predict_position.wad": "a5a1bdbbfdbef2a505b496f6889d06751ba3431a50ec382fb303fcc4066917a6",
+    "freedoom2.wad": "a8772e088847032510d97ba2312406a6998f21cbab44d4ff10696faa9c0ecd4b"
+  },
+  "matched_archived_episode_metrics": true,
+  "shared_delivery_prefix": true,
+  "policies": {
+    "grouped": {
+      "result": {
+        "return": 0.954,
+        "hit": 1,
+        "outcome": "hit",
+        "length": 12,
+        "missing_fraction": 0.0,
+        "fire_actions": 3
+      },
+      "steps": [
+        {
+          "step": 0,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 1
+        },
+        {
+          "step": 1,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 3
+        },
+        {
+          "step": 2,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 2
+        },
+        {
+          "step": 3,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 0
+        },
+        {
+          "step": 4,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 0
+        },
+        {
+          "step": 5,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 2
+        },
+        {
+          "step": 6,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 3
+        },
+        {
+          "step": 7,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 0
+        },
+        {
+          "step": 8,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 2
+        },
+        {
+          "step": 9,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 2
+        },
+        {
+          "step": 10,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 3
+        },
+        {
+          "step": 11,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 2
+        }
+      ],
+      "checkpoint_sha256": "722e8f596a6d784ec5977c8ab284d33c3493c684bc752996a73ca210f6ee9822"
+    },
+    "per": {
+      "result": {
+        "return": -0.059,
+        "hit": 0,
+        "outcome": "miss",
+        "length": 15,
+        "missing_fraction": 0.2,
+        "fire_actions": 8
+      },
+      "steps": [
+        {
+          "step": 0,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 1
+        },
+        {
+          "step": 1,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 3
+        },
+        {
+          "step": 2,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 3
+        },
+        {
+          "step": 3,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 0
+        },
+        {
+          "step": 4,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 3
+        },
+        {
+          "step": 5,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 1
+        },
+        {
+          "step": 6,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 2
+        },
+        {
+          "step": 7,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 3
+        },
+        {
+          "step": 8,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 0
+        },
+        {
+          "step": 9,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 3
+        },
+        {
+          "step": 10,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 2
+        },
+        {
+          "step": 11,
+          "delivered": true,
+          "detected": true,
+          "position_age": 0,
+          "action": 3
+        },
+        {
+          "step": 12,
+          "delivered": false,
+          "detected": false,
+          "position_age": 1,
+          "action": 3
+        },
+        {
+          "step": 13,
+          "delivered": false,
+          "detected": false,
+          "position_age": 2,
+          "action": 1
+        },
+        {
+          "step": 14,
+          "delivered": false,
+          "detected": false,
+          "position_age": 3,
+          "action": 3
+        }
+      ],
+      "checkpoint_sha256": "efecc6962d863e36d8d065ae2cec8c8d2d2e3befb8ce2f5c8425aefcc34f56d7"
+    }
+  }
+}
