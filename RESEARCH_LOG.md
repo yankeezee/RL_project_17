@@ -393,3 +393,11 @@ which share the same situation, a burst at the start of the episode. They add a
 timeline of lost images, the FIRE press and the rocket launch. The GIFs for
 9000072 and 9000016 were removed: their bursts came after the shot.
 
+Final presentation (2 December 2026): a 14-slide deck for the 12-minute talk,
+made as a claude.ai Slides artifact (https://claude.ai/artifact/CsdEeZFtjpBd2eXqn1UuB7,
+private until shared). It follows the proposal: question and hypothesis, task,
+samplers, design and pre-registered test, learner tuning, runs, then the
+results (allocation, primary test, full grid, main table, joint view and cost),
+the L8 demo with both episodes, and the conclusion and limits. Its speaker
+notes run about 9.5 minutes. The source files are copied in `docs/presentation/`.
+

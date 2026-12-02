@@ -1,0 +1,30 @@
+<section id="samplers">
+<p class="eyebrow">The intervention</p>
+<h2>Four ways to choose what to replay</h2>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:28px">
+<div class="card accent-grey rise" style="--i:0">
+<p class="tag" style="color:#4A5568">Uniform</p>
+<p>Every stored transition is equally likely.</p>
+<p class="formula">P(i) = 1 / N</p>
+</div>
+<div class="card accent-orange rise" style="--i:1">
+<p class="tag" style="color:#B8461C">PER</p>
+<p>Proportional to the TD error.</p>
+<p class="formula">P(i) ∝ (|δᵢ| + 10⁻⁶) ^ 0.6</p>
+</div>
+<div class="card accent-blue rise" style="--i:2">
+<p class="tag">Mixture</p>
+<p>Half uniform, half PER. A generic reduction of prioritization.</p>
+<p class="formula">P(i) = 0.5 / N + 0.5 P_PER(i)</p>
+</div>
+<div class="card accent-amber rise" style="--i:3">
+<p class="tag" style="color:#8A5D00">Grouped PER</p>
+<p>Keeps each group’s buffer share, prioritizes inside it.</p>
+<p class="formula">P(i) = (|Gc| / N) × uᵢ / Σ uⱼ in Gc</p>
+</div>
+</div>
+<div class="callout rise" style="--i:4; margin-top:48px">
+<p>Group tag <b>c = 1</b> when an outage touches the current or next observation. One stored flag, two priority groups. Same Double DQN, network and schedule for all four samplers.</p>
+</div>
+<aside>We compare four samplers and keep everything else fixed. Uniform replay is the baseline. PER samples in proportion to the TD error. The mixture is half uniform and half PER: it tells us whether any benefit just comes from prioritizing less. Grouped PER is our proposal. Each transition gets a tag, one if an outage touches it. The sampler first keeps each group at its share of the buffer, and only then prioritizes by TD error inside the group. So outage transitions can never take more than their share. It costs one flag per transition.</aside>
+</section>

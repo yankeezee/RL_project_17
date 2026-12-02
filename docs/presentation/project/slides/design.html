@@ -1,0 +1,21 @@
+<section id="design" class="alt">
+<p class="eyebrow">The experiment</p>
+<h2>One controlled grid, one pre-registered test</h2>
+<div class="cols">
+<div class="card rise" style="--i:0">
+<p class="tag">Training</p>
+<p class="num-mid" style="color:#14213D">24 runs</p>
+<p style="margin-top:20px">4 samplers × 2 regimes (clean, L4 bursts) × 3 training seeds × 300,000 decisions</p>
+</div>
+<div class="card rise" style="--i:1">
+<p class="tag">Evaluation</p>
+<p class="num-mid" style="color:#14213D">100 seeds</p>
+<p style="margin-top:20px">Frozen policies, 4 test conditions (clean, independent 25 %, L4 bursts, L8 bursts), the same held-out seeds for every method</p>
+</div>
+</div>
+<div class="callout rise" style="--i:2; margin-top:48px">
+<p><b>Primary comparison:</b> grouped − PER hit rate, trained with L4 bursts, tested on L8 bursts. Seed-level differences and a nested paired bootstrap interval.</p>
+<p style="margin-top:16px"><b>Support needs both:</b> a positive difference and evidence that PER oversamples outage transitions.</p>
+</div>
+<aside>The design is a fixed grid. Four samplers, two training regimes, clean and L4 bursts, three training seeds, 300,000 decisions each. That makes 24 runs and 7.2 million decisions, as in the proposal. Every frozen policy is then tested on four conditions with the same 100 held-out seeds, so methods are paired by training seed and by test episode. We fixed one primary comparison in advance: grouped minus PER, trained with L4 bursts, tested on the harder L8 bursts. And we said in advance that support needs two things at once: a positive difference, and evidence that PER really oversamples outages.</aside>
+</section>

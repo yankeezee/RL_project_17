@@ -1,0 +1,9 @@
+<section id="joint">
+<p class="eyebrow">The joint view from the proposal</p>
+<h2>Allocation, efficiency and hit rate</h2>
+<img class="fig rise" src="/_blob/ae7d9a01325e4d4cb0722ea581aed380" alt="Burst-trained runs, one dot per seed: outage allocation ratio (PER 1.11, mixture 1.06, grouped and uniform 1.00), mean training hit rate (grouped highest, 0.144) and held-out hit rate on L8 bursts (grouped highest, 0.217)" style="width:1340px; height:469px; align-self:center">
+<div class="callout rise" style="--i:2; margin-top:28px">
+<p><b>Grouping costs nothing measurable:</b> 1.25 ms per batch for the sampler versus 1.27 ms for PER, 27 minutes per run for both. Sample efficiency is descriptive, it was not pre-registered.</p>
+</div>
+<aside>The proposal promised a joint view, so here it is for burst training, one dot per seed. On the left, the allocation: PER above one, grouped exactly at one. In the middle, sample efficiency, the mean training hit rate over the whole run: grouped is highest, but the seeds overlap, and we did not pre-register this measure. On the right, the held-out hit rate on L8 bursts. And the cost: grouping needs one flag per transition and two priority groups, and in practice it is as fast as PER.</aside>
+</section>

@@ -1,0 +1,17 @@
+<section id="table" class="alt">
+<p class="eyebrow">Main results</p>
+<h2>Held-out hit rate, L4-burst training</h2>
+<table class="rise" style="font-size:30px; color:#14213D; width:100%">
+<tr><th style="width:28%">method</th><th style="text-align:center">clean</th><th style="text-align:center">indep 25 %</th><th style="text-align:center">L4 bursts</th><th style="text-align:center">L8 bursts</th></tr>
+<tr><td>Uniform</td><td style="text-align:center">0.197</td><td style="text-align:center">0.183</td><td style="text-align:center">0.187</td><td style="text-align:center">0.177</td></tr>
+<tr><td>PER</td><td style="text-align:center">0.187</td><td style="text-align:center">0.143</td><td style="text-align:center">0.163</td><td style="text-align:center">0.170</td></tr>
+<tr><td>Mixture</td><td style="text-align:center">0.183</td><td style="text-align:center">0.173</td><td style="text-align:center">0.183</td><td style="text-align:center">0.167</td></tr>
+<tr style="background:#FCEBC0"><td>Grouped (highest)</td><td style="text-align:center">0.243</td><td style="text-align:center">0.223</td><td style="text-align:center">0.217</td><td style="text-align:center">0.217</td></tr>
+<tr><td>Random agent</td><td style="text-align:center">0.070</td><td style="text-align:center">0.070</td><td style="text-align:center">0.070</td><td style="text-align:center">0.070</td></tr>
+</table>
+<p class="small" style="margin-top:20px">Mean of 3 training seeds × 100 shared held-out seeds. Seed-level spread is large, about ±0.05.</p>
+<div class="callout rise" style="--i:2; margin-top:40px">
+<p><b>Trained on clean observations:</b> grouped and PER are the same agent, with identical weights. One group only, so grouped PER is exactly PER, a built-in check.</p>
+</div>
+<aside>This is the main table. After training with bursts, grouped has the highest hit rate in every test condition, around 22 to 24 %, against 14 to 20 % for the others, and every method is far above the random agent at 7 %. Keep in mind the spread between seeds, about five points, which is why the intervals are wide. One more point that is easy to miss: when we train on clean observations, grouped and PER produce exactly the same network. That is expected, since there is only one group, and it was a useful check that the implementation is correct.</aside>
+</section>

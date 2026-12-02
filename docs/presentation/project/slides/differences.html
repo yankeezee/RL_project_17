@@ -1,0 +1,13 @@
+<section id="differences">
+<p class="eyebrow">The full grid</p>
+<h2>Grouped is ahead almost everywhere, but only one interval excludes zero</h2>
+<div style="display:grid; grid-template-columns:auto 1fr; gap:56px; align-items:start">
+<img class="fig rise" src="/_blob/256d2688e6e2f0cb99080df9518bfdfe" alt="Paired differences in held-out hit rate with 95 percent intervals, trained with L4 bursts: grouped minus PER, mixture and uniform are positive in all four test conditions, mixture minus PER is near zero" style="width:740px; height:560px">
+<div style="display:flex; flex-direction:column; gap:32px">
+<div class="rise" style="--i:1"><h3>12 of 12 grouped comparisons are positive</h3><p class="small" style="font-size:28px">Against PER, mixture and uniform, on every test condition, from +0.03 to +0.08.</p></div>
+<div class="rise" style="--i:2"><h3>1 interval excludes zero</h3><p class="small" style="font-size:28px">Grouped − PER on independent 25 % loss: +0.080 [+0.017, +0.147]. A secondary test, no multiplicity correction.</p></div>
+<div class="rise" style="--i:3"><h3>Mixture ≈ PER</h3><p class="small" style="font-size:28px">Just prioritizing less does not explain grouped’s lead.</p></div>
+</div>
+</div>
+<aside>Here is the full picture after burst training. Each row is a paired difference with its interval, and the small ticks are the three training seeds. Grouped is ahead of PER, of the mixture and of uniform in all twelve cells, by three to eight points. But only one interval excludes zero, grouped minus PER on independent losses, and that is a secondary comparison without any correction for testing many cells. The mixture is no better than PER, so the lead of grouped does not come from simply prioritizing less. The pattern is consistent, the evidence is weak.</aside>
+</section>
