@@ -418,3 +418,7 @@ LaTeX-style images (uniform, PER with its priority, mixture, grouped PER), drawn
 with matplotlib mathtext in the Computer Modern font by
 `docs/presentation/make_formulas.py`. The formulas are those of the proposal.
 
+Presentation script (2 December 2026): `docs/presentation/SCRIPT.md` gathers
+the speaker notes of the 14 slides into one file to read or print, with an
+estimated time per slide (1,371 words, about 9.5 minutes of speech).
+

@@ -20,3 +20,6 @@ are uploaded assets of the deck. They were made from these files:
 minute, which leaves time for the two demo videos and transitions. Every number
 on the slides comes from `results/final/` and `docs/BUDGET_DECISION.md`. There
 is no semicolon in the slide text or the notes, as requested.
+
+The full spoken script, slide by slide, is in [SCRIPT.md](SCRIPT.md). It is
+built from the speaker notes, so a change to a note needs the file rebuilt.
