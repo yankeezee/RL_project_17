@@ -13,6 +13,8 @@ same as in those reports.
 | `learning_curves.png` | training hit rate against decisions, per training regime and method; mean of 3 seeds with a min-max band; 10k-decision moving average (display only) |
 | `joint_allocation_efficiency_hit.png` | burst-trained runs: outage allocation ratio, sample efficiency and held-out hit rate on burst25_L8, side by side, one dot per seed |
 | `heldout_hit_by_condition.png` | held-out hit rate for every method × training regime × test condition, with the seeds and the random agent |
+| `main_results_table.md` / `.csv` | **main results table**: held-out hit rate per method × test condition, for both training regimes, mean of 3 seeds with the seed min-max, plus the random agent (the `.md` is ready to paste) |
+| `paired_differences_ci.png` | **paired differences with 95 % CIs**: all 4 planned pairs × 4 test conditions, burst-trained (left, with the primary comparison marked) and clean-trained (right); each training seed's difference is shown too |
 | `comparisons.csv` | all 128 planned comparisons: 4 pairs × 2 regimes × 4 test conditions × 4 metrics. Columns: difference, 95 % CI, seed-level differences, and a `primary` flag |
 | `heldout_table.csv` | held-out means per method × regime × test condition: hit (overall and per seed), return, miss, timeout, random-agent hit |
 | `sample_efficiency.csv` | per run: mean training hit rate over 0-300k, last 25k, allocation ratio, held-out hit in its own regime and on burst25_L8 |
@@ -34,6 +36,9 @@ same as in those reports.
   per-batch sampler times are means of the logged per-update times.
 
 ## Tables for the report
+
+The main results table is in `main_results_table.md`. The tables below add the
+primary comparison, allocation, sample efficiency and cost.
 
 **Primary comparison (pre-registered).** Hit rate, trained on burst25_L4 and
 tested on burst25_L8:

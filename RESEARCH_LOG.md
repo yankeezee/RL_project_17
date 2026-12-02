@@ -342,3 +342,12 @@ in its training config. `collect_final.py` now copies them as well, with the
 same check. A rerun reproduced every other file in `results/final/`
 byte-for-byte. The replay logs and frozen buffers (about 0.6 GB) stay out of git.
 
+Main results table and paired-difference plot (2 December 2026), as the team
+asked: `results/final/report/main_results_table.{md,csv}` gives the held-out hit
+rate per method × test condition for both training regimes (mean of 3 seeds with
+the seed min-max, plus the random agent). `results/final/report/paired_differences_ci.png`
+shows all 32 planned hit-rate comparisons with their 95 % nested paired bootstrap
+CI and the seed-level differences, with the primary comparison marked. Both are
+built by `make_report_figures.py`; the values equal `comparisons.csv` and the
+`paired_stats.py` reports.
+

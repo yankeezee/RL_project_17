@@ -223,3 +223,65 @@ fig.suptitle("Held-out hit rate by method, training regime and test condition\n"
 fig.savefig(OUT / "heldout_hit_by_condition.png", dpi=170)
 plt.close(fig)
 print("figures written to", OUT)
+
+# ---------------------------------------------------------------- 5. main results table
+COND_SHORT = {"clean": "clean", "indep25": "indep25", "burst25_L4": "L4 bursts", "burst25_L8": "L8 bursts"}
+main_rows, md = [], []
+for regime in REGIMES:
+    md += [f"**Trained on {regime}.** Held-out hit rate, mean of 3 training seeds × 100 "
+           "test seeds (seed min-max in brackets).", "",
+           "| method | " + " | ".join(COND_SHORT[c] for c in CONDITIONS) + " |",
+           "|---|" + "---|" * len(CONDITIONS)]
+    for s in SAMPLERS:
+        cells, row = [], {"train_regime": regime, "method": s}
+        for c in CONDITIONS:
+            t = next(t for t in table if t["train_regime"] == regime and t["test_condition"] == c and t["method"] == s)
+            seeds = [t[f"hit_seed{k}"] for k in SEEDS]
+            row.update({f"hit_{c}": t["hit_rate"], f"hit_{c}_seed_min": min(seeds), f"hit_{c}_seed_max": max(seeds)})
+            cells.append(f"{t['hit_rate']:.3f} ({min(seeds):.2f}-{max(seeds):.2f})")
+        main_rows.append(row)
+        md.append(f"| {LABEL[s]} | " + " | ".join(cells) + " |")
+    md.append("| Random agent | " + " | ".join(f"{random_hit[c]:.3f}" for c in CONDITIONS) + " |")
+    md.append("")
+md.append("Grouped and PER are identical when trained on clean (no outage transitions, one group).")
+write_csv(OUT / "main_results_table.csv", main_rows)
+(OUT / "main_results_table.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
+
+# ---------------------------------------------------------------- figure 4: paired differences with CIs
+PAIR_LABEL = {("grouped", "per"): "Grouped − PER", ("grouped", "mixture"): "Grouped − Mixture",
+              ("grouped", "uniform"): "Grouped − Uniform", ("mixture", "per"): "Mixture − PER"}
+hit = [c for c in comparisons if c["metric"] == "hit"]
+fig, axes = plt.subplots(1, 2, figsize=(12, 8.2), sharey=True, sharex=True, layout="constrained")
+labels = []
+for ax, regime in zip(axes, ("burst25_L4", "clean")):   # primary regime first
+    y = 0
+    ticks = []
+    for a, b in PLANNED_PAIRS:
+        for c in CONDITIONS:
+            r = next(x for x in hit if (x["a"], x["b"], x["train_regime"], x["test_condition"]) == (a, b, regime, c))
+            ink = INK if r["ci_excludes_0"] else MUTED
+            ax.hlines(y, r["ci_low"], r["ci_high"], color=ink, linewidth=2.2 if r["primary"] else 1.6)
+            ax.scatter([r[f"diff_seed{k}"] for k in SEEDS], [y] * 3, s=14, color=COLOR[a], alpha=0.75,
+                       edgecolors="none", zorder=3)
+            ax.scatter(r["diff"], y, s=70 if r["primary"] else 44, marker="D" if r["primary"] else "o",
+                       color=INK, edgecolors="white", linewidths=1.5, zorder=4)
+            ticks.append((y, f"{PAIR_LABEL[(a, b)]} | {COND_SHORT[c]}" + ("  (primary)" if r["primary"] else "")))
+            y += 1
+        y += 0.8
+    ax.axvline(0, color=MUTED, linewidth=1)
+    ax.set_title(f"Trained on {regime}")
+    ax.grid(axis="y", visible=False)
+    labels = labels or ticks   # row labels of the first (burst-trained) panel, which holds the primary
+axes[0].set_yticks([t for t, _ in labels], [l for _, l in labels], fontsize=8.5)
+axes[0].invert_yaxis()
+for ax in axes:
+    ax.set_xlabel("Difference in held-out hit rate (a − b)")
+axes[1].text(0.98, 0.995, "Clean training: grouped = PER (one group),\nso grouped − PER is 0 by construction",
+             transform=axes[1].transAxes, ha="right", va="top", fontsize=8.5, color=MUTED)
+fig.suptitle("Paired differences in held-out hit rate, 95% nested paired bootstrap CI\n"
+             "black dot = mean over 3 training seeds × 100 test seeds; coloured dots = each training seed; "
+             "black interval = CI excludes 0, grey = contains 0",
+             color=INK, fontweight="bold", fontsize=10)
+fig.savefig(OUT / "paired_differences_ci.png", dpi=170)
+plt.close(fig)
+print("main table and paired differences written")
