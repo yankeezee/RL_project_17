@@ -378,3 +378,18 @@ a banner marks lost observations. The outcome, return, length and lost-frame
 share of all 6 episodes were checked against `eval_heldout.csv`. The guide keeps
 the balance rule: 9000087 (grouped hits) is shown with 9000072 (PER hits).
 
+Correction to the L8 demo (2 December 2026). Leon noticed that the agents
+seemed to fire before losing vision. That was true: the first seed choice (at
+least 20 % lost images over the episode) also kept episodes where the bursts
+come after the shot. The agent has one rocket, which leaves about 2 decisions
+after FIRE is pressed. New criterion: at least one lost image among the 4
+observations in the agent's history when it first presses FIRE. We replayed
+all 100 held-out L8 seeds for both agents (training seed 0); the outcomes are
+identical to `eval_heldout.csv`. Neither shot is affected in 77 episodes; only
+grouped's in 15; only PER's in 3; both in 5. In those 5, PER hits 3 times
+(9000093, 9000099, 9000035), grouped once (9000087), and both miss once
+(9000079). The new GIFs are 9000087 (grouped hits) and 9000099 (PER hits),
+which share the same situation, a burst at the start of the episode. They add a
+timeline of lost images, the FIRE press and the rocket launch. The GIFs for
+9000072 and 9000016 were removed: their bursts came after the shot.
+
