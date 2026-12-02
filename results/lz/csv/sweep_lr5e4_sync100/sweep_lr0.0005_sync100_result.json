@@ -1,0 +1,109 @@
+{
+  "learner_name": "lr0.0005_sync100",
+  "learner": {
+    "lr": 0.0005,
+    "target_sync_every": 100
+  },
+  "score_mean_hit": 0.1725,
+  "score_mean_return": 0.075315,
+  "evaluation": "evaluate.py --seed-scope pilot, 100 pilot seeds, own training condition",
+  "random_rates": {
+    "burst25_L4": [
+      0.07,
+      0.09,
+      0.09,
+      0.06,
+      0.06
+    ]
+  },
+  "random_baseline": {
+    "burst25_L4": 0.074
+  },
+  "threshold": {
+    "burst25_L4": 0.17
+  },
+  "cpus": 4,
+  "python": "3.13.18",
+  "runs": {
+    "ddqn_uniform_burst25_L4_seed20": {
+      "sampler": "uniform",
+      "regime": "burst25_L4",
+      "train_seed": 20,
+      "status": "complete",
+      "learning_rate": 0.0005,
+      "target_sync_every": 100,
+      "pilot_greedy_hit_rate": 0.17,
+      "pilot_greedy_return": 0.07021999999999999,
+      "threshold": 0.17,
+      "above_threshold": true,
+      "train_hit_rate_by_decisions": {
+        "100000": 0.07600000000000001,
+        "200000": 0.15,
+        "300000": 0.1512
+      },
+      "training_seconds": 1677.242692585,
+      "git_commit": "680a1442975d8a3910cdaf89426fd739b463eab9",
+      "git_worktree_dirty": false
+    },
+    "ddqn_per_burst25_L4_seed20": {
+      "sampler": "per",
+      "regime": "burst25_L4",
+      "train_seed": 20,
+      "status": "complete",
+      "learning_rate": 0.0005,
+      "target_sync_every": 100,
+      "pilot_greedy_hit_rate": 0.24,
+      "pilot_greedy_return": 0.16554,
+      "threshold": 0.17,
+      "above_threshold": true,
+      "train_hit_rate_by_decisions": {
+        "100000": 0.096,
+        "200000": 0.16920000000000002,
+        "300000": 0.18280000000000002
+      },
+      "training_seconds": 1712.442316697,
+      "git_commit": "680a1442975d8a3910cdaf89426fd739b463eab9",
+      "git_worktree_dirty": false
+    },
+    "ddqn_uniform_burst25_L4_seed21": {
+      "sampler": "uniform",
+      "regime": "burst25_L4",
+      "train_seed": 21,
+      "status": "complete",
+      "learning_rate": 0.0005,
+      "target_sync_every": 100,
+      "pilot_greedy_hit_rate": 0.15,
+      "pilot_greedy_return": 0.06712,
+      "threshold": 0.17,
+      "above_threshold": false,
+      "train_hit_rate_by_decisions": {
+        "100000": 0.1116,
+        "200000": 0.1648,
+        "300000": 0.17120000000000002
+      },
+      "training_seconds": 1689.6995296500002,
+      "git_commit": "680a1442975d8a3910cdaf89426fd739b463eab9",
+      "git_worktree_dirty": false
+    },
+    "ddqn_per_burst25_L4_seed21": {
+      "sampler": "per",
+      "regime": "burst25_L4",
+      "train_seed": 21,
+      "status": "complete",
+      "learning_rate": 0.0005,
+      "target_sync_every": 100,
+      "pilot_greedy_hit_rate": 0.13,
+      "pilot_greedy_return": -0.001620000000000002,
+      "threshold": 0.17,
+      "above_threshold": false,
+      "train_hit_rate_by_decisions": {
+        "100000": 0.1008,
+        "200000": 0.2164,
+        "300000": 0.2532
+      },
+      "training_seconds": 1723.141460842,
+      "git_commit": "680a1442975d8a3910cdaf89426fd739b463eab9",
+      "git_worktree_dirty": false
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "synthetic": false,
+  "source_sha256": "2093b972a5b4a7f1b1d2295bcf4e88208301f0fed3540b47e7c7fbfe843406ab",
+  "buffer_size": 50000,
+  "buffer_outage_fraction": 0.2723,
+  "beta": 1.0,
+  "methods": {
+    "uniform": {
+      "expected_outage_mass": 0.2723,
+      "allocation_difference": 0.0,
+      "allocation_ratio": 1.0,
+      "probability_min": 2e-05,
+      "probability_max": 2e-05,
+      "effective_probability_support": 49999.99999999997,
+      "probability_quantiles": [
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05
+      ]
+    },
+    "per": {
+      "expected_outage_mass": 0.3052480279727426,
+      "allocation_difference": 0.0329480279727426,
+      "allocation_ratio": 1.1209990010016255,
+      "probability_min": 4.9970318270686126e-08,
+      "probability_max": 0.00022737927034494415,
+      "effective_probability_support": 19100.69308065905,
+      "probability_quantiles": [
+        4.9970318270686126e-08,
+        6.976562047958631e-06,
+        1.4082758724612897e-05,
+        2.4081477583086798e-05,
+        0.00022737927034494415
+      ]
+    },
+    "mixture": {
+      "expected_outage_mass": 0.28877401398637126,
+      "allocation_difference": 0.016474013986371272,
+      "allocation_ratio": 1.0604995005008127,
+      "probability_min": 1.0024985159135345e-05,
+      "probability_max": 0.0001236896351724721,
+      "effective_probability_support": 35601.72033122496,
+      "probability_quantiles": [
+        1.0024985159135345e-05,
+        1.3488281023979315e-05,
+        1.704137936230645e-05,
+        2.20407387915434e-05,
+        0.0001236896351724721
+      ]
+    },
+    "grouped": {
+      "expected_outage_mass": 0.2723,
+      "allocation_difference": 0.0,
+      "allocation_ratio": 1.0,
+      "probability_min": 4.4576594828396e-08,
+      "probability_max": 0.00023816254101042568,
+      "effective_probability_support": 18973.353505292496,
+      "probability_quantiles": [
+        4.4576594828396e-08,
+        7.021245127037135e-06,
+        1.4180186385523445e-05,
+        2.404388411504628e-05,
+        0.00023816254101042568
+      ]
+    }
+  }
+}

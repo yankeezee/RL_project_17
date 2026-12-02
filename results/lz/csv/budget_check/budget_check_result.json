@@ -1,0 +1,30 @@
+{
+  "decision": "no_learning",
+  "meaning": "No learning above random at the full budget: do not launch the grid. The team must agree a common change (all samplers), record it, and re-run this check.",
+  "prefix_identical": true,
+  "random_baseline": 0.062,
+  "learning_threshold": 0.15,
+  "max_drop_for_short_budget": 0.03,
+  "cpus": 4,
+  "python": "3.13.18",
+  "runs": {
+    "200k": {
+      "steps": 200000,
+      "greedy_hit_rate": 0.09,
+      "greedy_return": 0.008329999999999954,
+      "training_seconds": 831.505518905,
+      "train_hit_rate_last_10pct": 0.10800000000000001,
+      "git_commit": "680a1442975d8a3910cdaf89426fd739b463eab9",
+      "git_worktree_dirty": false
+    },
+    "300k": {
+      "steps": 300000,
+      "greedy_hit_rate": 0.1,
+      "greedy_return": 0.025529999999999956,
+      "training_seconds": 1244.020090792,
+      "train_hit_rate_last_10pct": 0.14666666666666667,
+      "git_commit": "680a1442975d8a3910cdaf89426fd739b463eab9",
+      "git_worktree_dirty": false
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "synthetic": false,
+  "source_sha256": "54b20e0d874adeaa4ffedfad8e8161ff1d5527f55466c5f7d490679b3eb67452",
+  "buffer_size": 50000,
+  "buffer_outage_fraction": 0.27746,
+  "beta": 1.0,
+  "methods": {
+    "uniform": {
+      "expected_outage_mass": 0.27746000000000004,
+      "allocation_difference": 5.551115123125783e-17,
+      "allocation_ratio": 1.0000000000000002,
+      "probability_min": 2e-05,
+      "probability_max": 2e-05,
+      "effective_probability_support": 49999.99999999997,
+      "probability_quantiles": [
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05
+      ]
+    },
+    "per": {
+      "expected_outage_mass": 0.27860191410193114,
+      "allocation_difference": 0.0011419141019311518,
+      "allocation_ratio": 1.0041155990122221,
+      "probability_min": 4.069709222838033e-08,
+      "probability_max": 0.0001616540224181397,
+      "effective_probability_support": 10748.242309223051,
+      "probability_quantiles": [
+        4.069709222838033e-08,
+        5.657563287009666e-06,
+        9.134002691031704e-06,
+        1.3919369782562755e-05,
+        0.0001616540224181397
+      ]
+    },
+    "mixture": {
+      "expected_outage_mass": 0.2780309570509656,
+      "allocation_difference": 0.0005709570509656037,
+      "allocation_ratio": 1.002057799506111,
+      "probability_min": 1.002034854611419e-05,
+      "probability_max": 9.082701120906985e-05,
+      "effective_probability_support": 26137.219274071358,
+      "probability_quantiles": [
+        1.002034854611419e-05,
+        1.2828781643504833e-05,
+        1.4567001345515853e-05,
+        1.6959684891281382e-05,
+        9.082701120906985e-05
+      ]
+    },
+    "grouped": {
+      "expected_outage_mass": 0.27746000000000004,
+      "allocation_difference": 5.551115123125783e-17,
+      "allocation_ratio": 1.0000000000000002,
+      "probability_min": 4.076151239310162e-08,
+      "probability_max": 0.00016190990749940292,
+      "effective_probability_support": 10747.042023748629,
+      "probability_quantiles": [
+        4.076151239310162e-08,
+        5.65471472839726e-06,
+        9.13247167738633e-06,
+        1.3918965974785285e-05,
+        0.00016190990749940292
+      ]
+    }
+  }
+}

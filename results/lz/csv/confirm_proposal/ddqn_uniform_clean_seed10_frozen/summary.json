@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "synthetic": false,
+  "source_sha256": "cb6116b5013952f1ec070e125566f0f18b4ba8984de910a10e3106fd3f3552a9",
+  "buffer_size": 50000,
+  "buffer_outage_fraction": 0.0,
+  "beta": 1.0,
+  "methods": {
+    "uniform": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 2e-05,
+      "probability_max": 2e-05,
+      "effective_probability_support": 49999.99999999997,
+      "probability_quantiles": [
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05
+      ]
+    },
+    "per": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 4.072432959869376e-08,
+      "probability_max": 0.00016476682794125142,
+      "effective_probability_support": 10441.68435325078,
+      "probability_quantiles": [
+        4.072432959869376e-08,
+        5.594052770385217e-06,
+        8.988602761651433e-06,
+        1.3576455614011014e-05,
+        0.00016476682794125142
+      ]
+    },
+    "mixture": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 1.0020362164799348e-05,
+      "probability_max": 9.238341397062571e-05,
+      "effective_probability_support": 25678.887281091374,
+      "probability_quantiles": [
+        1.0020362164799348e-05,
+        1.279702638519261e-05,
+        1.4494301380825717e-05,
+        1.6788227807005508e-05,
+        9.238341397062571e-05
+      ]
+    },
+    "grouped": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 4.072432959869376e-08,
+      "probability_max": 0.00016476682794125142,
+      "effective_probability_support": 10441.68435325078,
+      "probability_quantiles": [
+        4.072432959869376e-08,
+        5.594052770385217e-06,
+        8.988602761651433e-06,
+        1.3576455614011014e-05,
+        0.00016476682794125142
+      ]
+    }
+  }
+}

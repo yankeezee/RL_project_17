@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "synthetic": false,
+  "source_sha256": "6b158ac6569fc5a32828c8553ad9e0922bd4c58389b75b5cb85f052a760ea52e",
+  "buffer_size": 50000,
+  "buffer_outage_fraction": 0.27138,
+  "beta": 1.0,
+  "methods": {
+    "uniform": {
+      "expected_outage_mass": 0.27138,
+      "allocation_difference": 0.0,
+      "allocation_ratio": 1.0,
+      "probability_min": 2e-05,
+      "probability_max": 2e-05,
+      "effective_probability_support": 49999.99999999997,
+      "probability_quantiles": [
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05
+      ]
+    },
+    "per": {
+      "expected_outage_mass": 0.2948144100055269,
+      "allocation_difference": 0.023434410005526873,
+      "allocation_ratio": 1.086352752618199,
+      "probability_min": 5.24590480332582e-08,
+      "probability_max": 0.0002096826475019513,
+      "effective_probability_support": 19543.30548438328,
+      "probability_quantiles": [
+        5.24590480332582e-08,
+        7.442102998600083e-06,
+        1.4836710619714831e-05,
+        2.4033789154378938e-05,
+        0.0002096826475019513
+      ]
+    },
+    "mixture": {
+      "expected_outage_mass": 0.2830972050027635,
+      "allocation_difference": 0.011717205002763464,
+      "allocation_ratio": 1.0431763763090998,
+      "probability_min": 1.002622952401663e-05,
+      "probability_max": 0.00011484132375097565,
+      "effective_probability_support": 35981.44253901173,
+      "probability_quantiles": [
+        1.002622952401663e-05,
+        1.3721051499300043e-05,
+        1.7418355309857418e-05,
+        2.201689457718947e-05,
+        0.00011484132375097565
+      ]
+    },
+    "grouped": {
+      "expected_outage_mass": 0.27137999999999995,
+      "allocation_difference": -5.551115123125783e-17,
+      "allocation_ratio": 0.9999999999999998,
+      "probability_min": 4.828914724690262e-08,
+      "probability_max": 0.00021665072683074707,
+      "effective_probability_support": 19465.59358486119,
+      "probability_quantiles": [
+        4.828914724690262e-08,
+        7.492235231497386e-06,
+        1.488866603121694e-05,
+        2.3957786263160117e-05,
+        0.00021665072683074707
+      ]
+    }
+  }
+}

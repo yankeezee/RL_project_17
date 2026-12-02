@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "synthetic": false,
+  "source_sha256": "cd648546da315d436e348b3dd29b896b2cb13ba736de83c0c58663885186e6af",
+  "buffer_size": 50000,
+  "buffer_outage_fraction": 0.2755,
+  "beta": 1.0,
+  "methods": {
+    "uniform": {
+      "expected_outage_mass": 0.2755,
+      "allocation_difference": 0.0,
+      "allocation_ratio": 1.0,
+      "probability_min": 2e-05,
+      "probability_max": 2e-05,
+      "effective_probability_support": 49999.99999999997,
+      "probability_quantiles": [
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05
+      ]
+    },
+    "per": {
+      "expected_outage_mass": 0.29774019158247084,
+      "allocation_difference": 0.022240191582470814,
+      "allocation_ratio": 1.0807266482122353,
+      "probability_min": 4.695469457112367e-08,
+      "probability_max": 0.0001294342261842127,
+      "effective_probability_support": 15149.422782754724,
+      "probability_quantiles": [
+        4.695469457112367e-08,
+        6.608357512102308e-06,
+        1.0924367165804463e-05,
+        1.7403797876060027e-05,
+        0.0001294342261842127
+      ]
+    },
+    "mixture": {
+      "expected_outage_mass": 0.2866200957912354,
+      "allocation_difference": 0.011120095791235352,
+      "allocation_ratio": 1.0403633241061174,
+      "probability_min": 1.0023477347285562e-05,
+      "probability_max": 7.471711309210635e-05,
+      "effective_probability_support": 31743.735208434995,
+      "probability_quantiles": [
+        1.0023477347285562e-05,
+        1.3304178756051153e-05,
+        1.5462183582902232e-05,
+        1.8701898938030014e-05,
+        7.471711309210635e-05
+      ]
+    },
+    "grouped": {
+      "expected_outage_mass": 0.2755000000000001,
+      "allocation_difference": 5.551115123125783e-17,
+      "allocation_ratio": 1.0000000000000002,
+      "probability_min": 4.84417245711907e-08,
+      "probability_max": 0.000133533338725129,
+      "effective_probability_support": 15098.218801784928,
+      "probability_quantiles": [
+        4.84417245711907e-08,
+        6.629833853902037e-06,
+        1.094985617417569e-05,
+        1.7318257563500177e-05,
+        0.000133533338725129
+      ]
+    }
+  }
+}
