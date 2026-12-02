@@ -1,0 +1,26 @@
+{
+  "ddqn_grouped_clean_seed1.batches.jsonl.gz": {
+    "uncompressed_sha256": "ac45c6f83fa9d3935dad72b4f25ff726775d2243bbb6ea0980a4297dfde5d176",
+    "uncompressed_bytes": 115737180,
+    "gzip_sha256": "5ecff99771ec2b594301ecb7f6dda4ee2731380171f9702cf438483159678185",
+    "gzip_bytes": 8567076
+  },
+  "ddqn_mixture_clean_seed1.batches.jsonl.gz": {
+    "uncompressed_sha256": "d8ce147f95294bcaa2ab675148a8a099588fc3f8a7312f3f987950903744e384",
+    "uncompressed_bytes": 115384385,
+    "gzip_sha256": "1017f447ef30e9d5175bbbf7f2fa10aeca64c88a18e59456de16ad03d338799b",
+    "gzip_bytes": 8455942
+  },
+  "ddqn_per_clean_seed1.batches.jsonl.gz": {
+    "uncompressed_sha256": "e5dbe661ed9cb5993d01eef1396c7a1a30234604d1b928cecd051db351ba1ce6",
+    "uncompressed_bytes": 115147850,
+    "gzip_sha256": "b085d536cdd2ab15b4725e625e9ab5e03a5528b39d23d36335c64e23d9b02f1c",
+    "gzip_bytes": 8565051
+  },
+  "ddqn_uniform_clean_seed1.batches.jsonl.gz": {
+    "uncompressed_sha256": "c78a5409ee2806662a7dd47392a256b199d7edfc8bfac5ecb5d03b5b5202d1cd",
+    "uncompressed_bytes": 114593074,
+    "gzip_sha256": "716d5edc281643fb18908dcec1be0078ca59734da569aecdf00af0d7a511bfb0",
+    "gzip_bytes": 7901580
+  }
+}

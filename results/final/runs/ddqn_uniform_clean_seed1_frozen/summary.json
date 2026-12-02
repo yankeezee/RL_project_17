@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "synthetic": false,
+  "source_sha256": "4002dd1f72f0cf3884d3802599b49dd4b9d57103a37e5ca8cc5cdbeae954ab32",
+  "buffer_size": 50000,
+  "buffer_outage_fraction": 0.0,
+  "beta": 1.0,
+  "methods": {
+    "uniform": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 2e-05,
+      "probability_max": 2e-05,
+      "effective_probability_support": 49999.99999999997,
+      "probability_quantiles": [
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05
+      ]
+    },
+    "per": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 5.2128265942888434e-08,
+      "probability_max": 0.00013491358827477843,
+      "effective_probability_support": 14057.839017463823,
+      "probability_quantiles": [
+        5.2128265942888434e-08,
+        6.1955156067759375e-06,
+        1.00875289299651e-05,
+        1.5737520968453058e-05,
+        0.00013491358827477843
+      ]
+    },
+    "mixture": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 1.0026064132971446e-05,
+      "probability_max": 7.745679413738922e-05,
+      "effective_probability_support": 30502.98929023906,
+      "probability_quantiles": [
+        1.0026064132971446e-05,
+        1.309775780338797e-05,
+        1.504376446498255e-05,
+        1.7868760484226528e-05,
+        7.745679413738922e-05
+      ]
+    },
+    "grouped": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 5.2128265942888434e-08,
+      "probability_max": 0.00013491358827477843,
+      "effective_probability_support": 14057.839017463823,
+      "probability_quantiles": [
+        5.2128265942888434e-08,
+        6.1955156067759375e-06,
+        1.00875289299651e-05,
+        1.5737520968453058e-05,
+        0.00013491358827477843
+      ]
+    }
+  }
+}

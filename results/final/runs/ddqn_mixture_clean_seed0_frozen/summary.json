@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "synthetic": false,
+  "source_sha256": "aa9feaf64de67c4f6147b9126a8062553a651a2b4415bd979817004449fe4364",
+  "buffer_size": 50000,
+  "buffer_outage_fraction": 0.0,
+  "beta": 1.0,
+  "methods": {
+    "uniform": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 2e-05,
+      "probability_max": 2e-05,
+      "effective_probability_support": 49999.99999999997,
+      "probability_quantiles": [
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05
+      ]
+    },
+    "per": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 5.950718595913817e-08,
+      "probability_max": 0.0001499473928758012,
+      "effective_probability_support": 21265.499321175197,
+      "probability_quantiles": [
+        5.950718595913817e-08,
+        8.162798499650018e-06,
+        1.3892661594559178e-05,
+        2.253848033326173e-05,
+        0.0001499473928758012
+      ]
+    },
+    "mixture": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 1.002975359297957e-05,
+      "probability_max": 8.49736964379006e-05,
+      "effective_probability_support": 37374.61117299283,
+      "probability_quantiles": [
+        1.002975359297957e-05,
+        1.408139924982501e-05,
+        1.694633079727959e-05,
+        2.1269240166630868e-05,
+        8.49736964379006e-05
+      ]
+    },
+    "grouped": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 5.950718595913817e-08,
+      "probability_max": 0.0001499473928758012,
+      "effective_probability_support": 21265.499321175197,
+      "probability_quantiles": [
+        5.950718595913817e-08,
+        8.162798499650018e-06,
+        1.3892661594559178e-05,
+        2.253848033326173e-05,
+        0.0001499473928758012
+      ]
+    }
+  }
+}

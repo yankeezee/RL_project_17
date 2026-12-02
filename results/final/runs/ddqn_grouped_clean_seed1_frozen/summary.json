@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "synthetic": false,
+  "source_sha256": "2c490840b90dab5c3b9946525e2e7c847fa46f40ce84c1bef8aa308682e58dcf",
+  "buffer_size": 50000,
+  "buffer_outage_fraction": 0.0,
+  "beta": 1.0,
+  "methods": {
+    "uniform": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 2e-05,
+      "probability_max": 2e-05,
+      "effective_probability_support": 49999.99999999997,
+      "probability_quantiles": [
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05
+      ]
+    },
+    "per": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 4.562665088912919e-08,
+      "probability_max": 0.00020411524967065488,
+      "effective_probability_support": 20260.496055693286,
+      "probability_quantiles": [
+        4.562665088912919e-08,
+        6.989387314365477e-06,
+        1.419254835386827e-05,
+        2.463655483870982e-05,
+        0.00020411524967065488
+      ]
+    },
+    "mixture": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 1.0022813325444565e-05,
+      "probability_max": 0.00011205762483532744,
+      "effective_probability_support": 36577.40366357337,
+      "probability_quantiles": [
+        1.0022813325444565e-05,
+        1.3494693657182739e-05,
+        1.7096274176934134e-05,
+        2.231827741935491e-05,
+        0.00011205762483532744
+      ]
+    },
+    "grouped": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 4.562665088912919e-08,
+      "probability_max": 0.00020411524967065488,
+      "effective_probability_support": 20260.496055693286,
+      "probability_quantiles": [
+        4.562665088912919e-08,
+        6.989387314365477e-06,
+        1.419254835386827e-05,
+        2.463655483870982e-05,
+        0.00020411524967065488
+      ]
+    }
+  }
+}

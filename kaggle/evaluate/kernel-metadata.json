@@ -1,0 +1,21 @@
+{
+  "id": "lonzhu/rl17-heldout-eval",
+  "title": "rl17-heldout-eval",
+  "code_file": "heldout_eval.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "lonzhu/rl17-main-clean-seed0",
+    "lonzhu/rl17-main-clean-seed1",
+    "lonzhu/rl17-main-clean-seed2",
+    "lonzhu/rl17-main-burst25-l4-seed0",
+    "lonzhu/rl17-main-burst25-l4-seed1",
+    "lonzhu/rl17-main-burst25-l4-seed2"
+  ]
+}

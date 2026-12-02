@@ -1,0 +1,2 @@
+sampler,condition,seed,training_steps,optimizer_steps,greedy_return,greedy_hit_rate,training_seconds,experiment_kind,evaluation_episodes,evaluation_scope
+mixture,clean,0,300000,73751,0.29227999999999993,0.36,1587.198886733,training,100,curve reference; not held-out

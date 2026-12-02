@@ -1,0 +1,106 @@
+{
+  "regime": "clean",
+  "train_seed": 2,
+  "learner": {
+    "lr": 0.00025,
+    "target_sync_every": 250
+  },
+  "steps": 300000,
+  "commit": "680a144",
+  "kaggle_cpus": 4,
+  "python": "3.13.18",
+  "runs": {
+    "ddqn_uniform_clean_seed2": {
+      "sampler": "uniform",
+      "regime": "clean",
+      "train_seed": 2,
+      "status": "complete",
+      "experiment_kind": "training",
+      "training_steps": 300000,
+      "optimizer_steps": 73751,
+      "learning_rate": 0.00025,
+      "target_sync_every": 250,
+      "training_seconds": 1581.7894578290002,
+      "checkpoint_sha256": "5dc66fe4afa3da8da849b5fd2f2bdcb5694ec5718d6a0ea3f95a8fb2914ff67b",
+      "git_commit": "680a1442975d8a3910cdaf89426fd739b463eab9",
+      "git_worktree_dirty": false,
+      "curve_reference_greedy_hit_rate_not_held_out": 0.21,
+      "curve_reference_greedy_return_not_held_out": 0.13970999999999995,
+      "replay_log": {
+        "uncompressed_sha256": "8582ce6cbfd290432c5e2f76a9de44e828f275468cce8cf4287f4448895c5850",
+        "uncompressed_bytes": 114577826,
+        "gzip_sha256": "75ced0e0c0420ba2df688f73c437895167cc7be3cf6cc4a187c854277389e233",
+        "gzip_bytes": 7887871
+      }
+    },
+    "ddqn_per_clean_seed2": {
+      "sampler": "per",
+      "regime": "clean",
+      "train_seed": 2,
+      "status": "complete",
+      "experiment_kind": "training",
+      "training_steps": 300000,
+      "optimizer_steps": 73751,
+      "learning_rate": 0.00025,
+      "target_sync_every": 250,
+      "training_seconds": 1617.378945044,
+      "checkpoint_sha256": "043ee129fe01d425de08aabe7dc8d9552baf1d12579d42eb7ce4691733f1e286",
+      "git_commit": "680a1442975d8a3910cdaf89426fd739b463eab9",
+      "git_worktree_dirty": false,
+      "curve_reference_greedy_hit_rate_not_held_out": 0.32,
+      "curve_reference_greedy_return_not_held_out": 0.22945999999999991,
+      "replay_log": {
+        "uncompressed_sha256": "3134d8515524e4ecec41644b95f3a8603058ca5979516f162e8bc902f7a0daf7",
+        "uncompressed_bytes": 115159252,
+        "gzip_sha256": "a9ba8b322462f9adf46da5fcf88d8946992c6e0c744dc0b2eab452b9390fd780",
+        "gzip_bytes": 8548884
+      }
+    },
+    "ddqn_mixture_clean_seed2": {
+      "sampler": "mixture",
+      "regime": "clean",
+      "train_seed": 2,
+      "status": "complete",
+      "experiment_kind": "training",
+      "training_steps": 300000,
+      "optimizer_steps": 73751,
+      "learning_rate": 0.00025,
+      "target_sync_every": 250,
+      "training_seconds": 1624.759694861,
+      "checkpoint_sha256": "8dbc2411eb2ed90acd6e46b36e3d4f293c9c72d8749007eb42813468bf7f4d43",
+      "git_commit": "680a1442975d8a3910cdaf89426fd739b463eab9",
+      "git_worktree_dirty": false,
+      "curve_reference_greedy_hit_rate_not_held_out": 0.17,
+      "curve_reference_greedy_return_not_held_out": 0.09663999999999998,
+      "replay_log": {
+        "uncompressed_sha256": "70b6ead0e7fc2544324d52010a1c20ad821a001ff69721ab62b569336cf51d41",
+        "uncompressed_bytes": 115383201,
+        "gzip_sha256": "be1e57125bc6a950cb44b64ad3d519c3cd5563a9844fa333ef22d059ddd618bf",
+        "gzip_bytes": 8435838
+      }
+    },
+    "ddqn_grouped_clean_seed2": {
+      "sampler": "grouped",
+      "regime": "clean",
+      "train_seed": 2,
+      "status": "complete",
+      "experiment_kind": "training",
+      "training_steps": 300000,
+      "optimizer_steps": 73751,
+      "learning_rate": 0.00025,
+      "target_sync_every": 250,
+      "training_seconds": 1617.351688259,
+      "checkpoint_sha256": "0b76e433921a62da4fdfb7d0d71d480bf2e538971f06256fe5a89822352777de",
+      "git_commit": "680a1442975d8a3910cdaf89426fd739b463eab9",
+      "git_worktree_dirty": false,
+      "curve_reference_greedy_hit_rate_not_held_out": 0.32,
+      "curve_reference_greedy_return_not_held_out": 0.22945999999999991,
+      "replay_log": {
+        "uncompressed_sha256": "1e9b12384fc2d0c262602edcaaf79e7ffca8b1be046debee7dcda1b9bdba19d5",
+        "uncompressed_bytes": 115747261,
+        "gzip_sha256": "76128af6088fb33747e085bf6ff0c965e086e694da510180684f6970d0299bdd",
+        "gzip_bytes": 8555289
+      }
+    }
+  }
+}

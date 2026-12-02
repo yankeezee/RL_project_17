@@ -1,0 +1,2 @@
+sampler,condition,seed,training_steps,optimizer_steps,greedy_return,greedy_hit_rate,training_seconds,experiment_kind,evaluation_episodes,evaluation_scope
+grouped,burst25_L4,0,300000,73751,0.15591999999999992,0.25,1624.0796874339999,training,100,curve reference; not held-out

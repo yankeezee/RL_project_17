@@ -1,0 +1,106 @@
+{
+  "regime": "burst25_L4",
+  "train_seed": 0,
+  "learner": {
+    "lr": 0.00025,
+    "target_sync_every": 250
+  },
+  "steps": 300000,
+  "commit": "680a144",
+  "kaggle_cpus": 4,
+  "python": "3.13.18",
+  "runs": {
+    "ddqn_uniform_burst25_L4_seed0": {
+      "sampler": "uniform",
+      "regime": "burst25_L4",
+      "train_seed": 0,
+      "status": "complete",
+      "experiment_kind": "training",
+      "training_steps": 300000,
+      "optimizer_steps": 73751,
+      "learning_rate": 0.00025,
+      "target_sync_every": 250,
+      "training_seconds": 1567.2563858339997,
+      "checkpoint_sha256": "087cd943afd290d7afe657e6124341c2b0c6e1a46b65c4e6ae7f203a9a4ee959",
+      "git_commit": "680a1442975d8a3910cdaf89426fd739b463eab9",
+      "git_worktree_dirty": false,
+      "curve_reference_greedy_hit_rate_not_held_out": 0.19,
+      "curve_reference_greedy_return_not_held_out": 0.10705999999999992,
+      "replay_log": {
+        "uncompressed_sha256": "0b5ad8670ce2c8816f116f1b9855fb151cbacaaa77af9a4d93a0a0099e21a614",
+        "uncompressed_bytes": 129149556,
+        "gzip_sha256": "34dd7c7f5b9280a07154cc59445d268f1dd55a9d6c660edd4bab81ac3704049d",
+        "gzip_bytes": 18639473
+      }
+    },
+    "ddqn_per_burst25_L4_seed0": {
+      "sampler": "per",
+      "regime": "burst25_L4",
+      "train_seed": 0,
+      "status": "complete",
+      "experiment_kind": "training",
+      "training_steps": 300000,
+      "optimizer_steps": 73751,
+      "learning_rate": 0.00025,
+      "target_sync_every": 250,
+      "training_seconds": 1614.1472490800002,
+      "checkpoint_sha256": "efecc6962d863e36d8d065ae2cec8c8d2d2e3befb8ce2f5c8425aefcc34f56d7",
+      "git_commit": "680a1442975d8a3910cdaf89426fd739b463eab9",
+      "git_worktree_dirty": false,
+      "curve_reference_greedy_hit_rate_not_held_out": 0.14,
+      "curve_reference_greedy_return_not_held_out": 0.06197999999999995,
+      "replay_log": {
+        "uncompressed_sha256": "1ae9d50859487d530f24feafdb048c6e3aa8e1760b132fa2ffd77be368a4254b",
+        "uncompressed_bytes": 134059858,
+        "gzip_sha256": "ff11811106f585869f99e405bfa23121330fd253d03e26198057d7a5ad1229b3",
+        "gzip_bytes": 22409810
+      }
+    },
+    "ddqn_mixture_burst25_L4_seed0": {
+      "sampler": "mixture",
+      "regime": "burst25_L4",
+      "train_seed": 0,
+      "status": "complete",
+      "experiment_kind": "training",
+      "training_steps": 300000,
+      "optimizer_steps": 73751,
+      "learning_rate": 0.00025,
+      "target_sync_every": 250,
+      "training_seconds": 1622.5219282910002,
+      "checkpoint_sha256": "9d81a1eae6cb3848d3db97c9e06251c0f40cfda7da0bb8278a5624a4001daf44",
+      "git_commit": "680a1442975d8a3910cdaf89426fd739b463eab9",
+      "git_worktree_dirty": false,
+      "curve_reference_greedy_hit_rate_not_held_out": 0.19,
+      "curve_reference_greedy_return_not_held_out": 0.10778999999999994,
+      "replay_log": {
+        "uncompressed_sha256": "6b9c3b4c8e31442795ce79f1842702002173584a196e450f1c746c7cbc75865c",
+        "uncompressed_bytes": 134317385,
+        "gzip_sha256": "5338007e1efca8a675b38bef12e59dec7e05db090dfc47039b8a5b5adce45274",
+        "gzip_bytes": 22120509
+      }
+    },
+    "ddqn_grouped_burst25_L4_seed0": {
+      "sampler": "grouped",
+      "regime": "burst25_L4",
+      "train_seed": 0,
+      "status": "complete",
+      "experiment_kind": "training",
+      "training_steps": 300000,
+      "optimizer_steps": 73751,
+      "learning_rate": 0.00025,
+      "target_sync_every": 250,
+      "training_seconds": 1624.0796874339999,
+      "checkpoint_sha256": "722e8f596a6d784ec5977c8ab284d33c3493c684bc752996a73ca210f6ee9822",
+      "git_commit": "680a1442975d8a3910cdaf89426fd739b463eab9",
+      "git_worktree_dirty": false,
+      "curve_reference_greedy_hit_rate_not_held_out": 0.25,
+      "curve_reference_greedy_return_not_held_out": 0.15591999999999992,
+      "replay_log": {
+        "uncompressed_sha256": "794f81421c9b2715ef484b1ee772f41b017c06ff74160e015d17b8f270dd1b74",
+        "uncompressed_bytes": 130132297,
+        "gzip_sha256": "c4c25abc176dfe7489d56188dbefad108847757aa32a5ab3c5c4f986f7d24113",
+        "gzip_bytes": 19426291
+      }
+    }
+  }
+}

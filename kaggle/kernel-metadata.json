@@ -1,0 +1,14 @@
+{
+  "id": "lonzhu/rl17-budget-check",
+  "title": "rl17-budget-check",
+  "code_file": "budget_check.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}

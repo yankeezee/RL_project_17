@@ -21,6 +21,8 @@ docs/** text eol=lf
 # Evidence and checkpoint manifests have byte-level hashes: preserve data bytes.
 validation/** -text whitespace=cr-at-eol
 runs/** -text whitespace=cr-at-eol
+results/final/** -text whitespace=cr-at-eol
+results/lz/csv/** -text whitespace=cr-at-eol
 *.png binary
 *.gif binary
 *.mp4 binary

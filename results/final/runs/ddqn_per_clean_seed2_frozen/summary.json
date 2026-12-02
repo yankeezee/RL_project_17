@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "synthetic": false,
+  "source_sha256": "2a67c86e03bad1a71861dadf9879952b4ea6e29e51c74f9e770087351ab38542",
+  "buffer_size": 50000,
+  "buffer_outage_fraction": 0.0,
+  "beta": 1.0,
+  "methods": {
+    "uniform": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 2e-05,
+      "probability_max": 2e-05,
+      "effective_probability_support": 49999.99999999997,
+      "probability_quantiles": [
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05
+      ]
+    },
+    "per": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 5.052106894926954e-08,
+      "probability_max": 0.00019054873573640183,
+      "effective_probability_support": 20092.047789494412,
+      "probability_quantiles": [
+        5.052106894926954e-08,
+        6.868848380673915e-06,
+        1.4033388129228519e-05,
+        2.4209934885095e-05,
+        0.00019054873573640183
+      ]
+    },
+    "mixture": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 1.0025260534474636e-05,
+      "probability_max": 0.00010527436786820092,
+      "effective_probability_support": 36439.518423051224,
+      "probability_quantiles": [
+        1.0025260534474636e-05,
+        1.3434424190336957e-05,
+        1.701669406461426e-05,
+        2.21049674425475e-05,
+        0.00010527436786820092
+      ]
+    },
+    "grouped": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 5.052106894926954e-08,
+      "probability_max": 0.00019054873573640183,
+      "effective_probability_support": 20092.047789494412,
+      "probability_quantiles": [
+        5.052106894926954e-08,
+        6.868848380673915e-06,
+        1.4033388129228519e-05,
+        2.4209934885095e-05,
+        0.00019054873573640183
+      ]
+    }
+  }
+}

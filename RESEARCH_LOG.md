@@ -157,3 +157,168 @@ targeted audit-test запуск остановился на ACL pytest temporar
 этап — полный24-policy experiment с сохранёнными .pt/diagnostics и100 shared
 held-out cases. Существующий pilot ограничен доступными сводками; отсутствие
 его моделей не скрывается и не устраняется фиктивной реконструкцией.
+
+## Training budget check (Leon) — 1 December 2026
+
+The 100k common pilot does not show learning above random: greedy curve-reference
+hit rate 0.05-0.09 for the four samplers versus 0.062 for a random agent on the
+same 100 curve-reference seeds (burst25_L4, 5 repetitions, range 0.03-0.11).
+Before fixing the budget of the 24 main runs, one uniform agent (burst25_L4,
+train seed 0) is trained for 200k and for 300k decisions in parallel on Kaggle
+(`kaggle/budget_check.ipynb`, code revision 680a144, both runs labelled `pilot`).
+For uniform replay the 200k run is an exact prefix of the 300k run, verified
+from the logs. The protocol and decision rule were written before the check:
+`docs/BUDGET_DECISION.md`. A local smoke test of the notebook (6k / 8k
+decisions, 5 evaluation episodes) confirmed parallel launch, prefix identity
+and the decision output; it is not a result. No main run has been started.
+
+Result (Kaggle CPU, 27 min): greedy curve-reference hit rate 0.09 at 200k and
+0.10 at 300k, below the pre-registered learning threshold of 0.15 (random:
+0.062). Prefix identity confirmed. The training hit rate (exploration 0.05)
+rises slowly from 0.075 at 100k to 0.145 at 300k. Outcome: rule 1, the grid is
+not launched; a common change for all samplers must be agreed and recorded
+before repeating the check. Cost: about 21 min per 300k run on Kaggle CPU.
+
+Learning diagnostic (2 December 2026): four 300k pilot runs on one Kaggle CPU
+session (uniform burst25_L4 seeds 1 and 2, uniform clean seed 0, PER burst25_L4
+seed 0) to tell an unlucky seed from a general learning problem. Reading rule
+fixed beforehand in `docs/BUDGET_DECISION.md`. A local smoke test (6k decisions)
+checked the notebook mechanics only.
+Result (33 min): uniform burst25_L4 seeds 1 and 2 reach 0.11 and 0.10 (seed 0:
+0.10), uniform clean seed 0 reaches 0.23 and PER burst25_L4 seed 0 reaches 0.17
+(threshold 0.15, random 0.062). Learning is slow and still rising at 300k. The
+pre-written cases do not match exactly; the budget decision is left to the team
+(details in `docs/BUDGET_DECISION.md`).
+
+Learner check (2 December 2026): one common learner change (learning rate 5e-4,
+target copy every 250 updates) tested on four 300k pilot runs, seed 0 (uniform,
+PER and grouped under burst25_L4, uniform clean). Adoption rule fixed beforehand
+in `docs/BUDGET_DECISION.md`. A local 6k-decision smoke test checked the
+mechanics and the recorded settings only.
+Result (31 min): greedy hit rates 0.21 (uniform burst, was 0.10), 0.26 (PER
+burst, was 0.17), 0.19 (grouped burst), 0.26 (uniform clean, was 0.23). Mean
+paired change +0.077 and 4/4 runs above 0.15: the tested learner is adopted by
+the pre-registered rule. Budget stays at 300k (curves still rising). Pending
+team confirmation before the 24 main runs.
+
+Consistency review (2 December 2026): the pilot and all budget/learner checks
+trained on main-run training seeds (0-2) and selected on curve-reference seeds,
+contrary to the proposal's disjoint-seed rule; the learner choice is therefore
+provisional until repeated on disjoint seeds. Kaggle-trained checkpoints fail the
+asset-hash check of `evaluate.py` on Windows (cfg line endings), so evaluation
+must run on Linux. Details in `docs/BUDGET_DECISION.md`.
+
+Confirmatory learner check (2 December 2026): to comply with the disjoint-seed
+rule, both learners are retrained on train seed 10 (episodes disjoint from the
+main runs) and selected on the pilot seeds with `evaluate.py --seed-scope pilot`;
+8 runs in two parallel Kaggle sessions, replay diagnostics kept. Protocol and
+adoption rule fixed beforehand in `docs/BUDGET_DECISION.md`. A local smoke test
+(6k decisions, 3 pilot seeds) checked training, pilot-seed evaluation and the
+recorded settings only.
+
+Learner sensitivity analysis (2 December 2026): grid learning rate {1e-4, 2.5e-4,
+5e-4, 1e-3} x target copy {1000, 250, 100}, uniform and PER under burst25_L4,
+train seeds 20-21 (disjoint), 48 runs in 12 Kaggle sessions, selection on pilot
+seeds with `evaluate.py`. Design and selection rule fixed beforehand in
+`docs/BUDGET_DECISION.md`; it supersedes the confirmatory check for the decision.
+Confirmatory check result (32 min, seed 10, pilot seeds, threshold 0.17 from a
+random rate of 0.074): proposal / tested learner 0.12/0.15 (uniform burst),
+0.08/0.28 (PER burst), 0.10/0.12 (grouped burst), 0.04/0.23 (uniform clean).
+Mean change +0.110 but only 2/4 runs above threshold: the rule is not met. The
+decision rests on the sensitivity analysis, as fixed beforehand.
+
+Learner sensitivity analysis result (2 December 2026): 48 runs, all complete.
+Mean pilot greedy hit (uniform + PER, burst25_L4, seeds 20-21) by learning rate x
+target copy {1000, 250, 100}: 1e-4 0.085/0.155/0.133; 2.5e-4 0.175/0.233/0.160;
+5e-4 0.168/0.165/0.172; 1e-3 0.118/0.105/0.167. Best (2.5e-4, 250) = 0.233 (4/4
+runs >= 0.17), +0.148 over the proposal default: adopted by the pre-registered
+rule for all main runs (300k budget unchanged), pending team confirmation. Noisy
+surface (one-run SE about 0.04, maximum over 12 cells), no independent
+replication of the selected cell; the held-out evaluation of the main grid is the
+first independent test. Full table in `docs/BUDGET_DECISION.md`.
+
+Replay log size (2 December 2026): the per-update replay log is about 125 MB per
+300k run (about 3 GB for the 24 main runs). Decision: keep every update, as
+required by the proposal and `INTEGRATION.md`, and gzip the file after training
+(lossless, about 6x smaller: 129 MB -> 21.6 MB). Keeping one update every 10,000
+decisions was rejected because the outage allocation ratio sums the draws of all
+updates. Decompress with `gunzip` before `scripts/plot_diagnostics.py`. The
+downloaded pilot/sweep logs in `results/lz/` are compressed the same way.
+
+Main-grid notebooks (2 December 2026): six Kaggle notebooks in `kaggle/main/`
+(one per regime and train seed, four samplers in parallel = 24 runs), generated
+by `kaggle/main/build_main.py`: code `680a144`, 300k decisions, label `training`,
+learner 2.5e-4 / target copy 250, run checks, gzip of the replay logs and a
+manifest per notebook. A local smoke test (6k decisions, `pipeline_smoke`) covered
+training, checks, compression and rerun. Not launched: waiting for team
+confirmation of the learner. Held-out evaluation follows later on Kaggle.
+
+Main grid launched (2 December 2026, 14:18): Leon launched the six `kaggle/main/`
+notebooks (24 runs, learner 2.5e-4 / target copy 250, 300k decisions, code
+`680a144`). The team's confirmation of the learner change was not yet recorded
+at launch. Outputs are downloaded to `results/main/` (not tracked by git).
+
+Main grid complete (2 December 2026, about 15:20): all six notebooks finished on
+Kaggle (4 CPUs each, 25-29 min per run). The 24 downloads in `results/main/` were
+checked: status complete, label `training`, 300k decisions, 73,751 updates,
+learner 2.5e-4 / 250, commit `680a144` with a clean worktree, checkpoint hashes
+equal to the configs and manifests, and each gzipped replay log decompresses to
+its recorded SHA-256 with one line per update. Two downloads were cut off the
+first time and were downloaded again. Curve-reference greedy hit rates (not
+held-out) range from 0.08 to 0.47; they are not study results.
+
+Held-out evaluation notebook (2 December 2026): `kaggle/evaluate/`, built by
+`kaggle/evaluate/build_eval.py`. It reads the six main-grid outputs as Kaggle
+kernel sources and checks each checkpoint against its manifest. It then runs
+`evaluate.py` with the 24 policies plus the random agent, the 4 test conditions
+and the 100 held-out seeds (10,000 episodes). After that it runs `paired_stats.py`
+(primary comparison, all planned pairs for hit/return/miss/timeout, and a summary)
+and writes a run manifest. It was tested locally on smoke checkpoints with pilot
+seeds only. Its input check passes on the 24 real checkpoints. Not launched yet;
+the held-out seeds are used once.
+
+Held-out evaluation (2 December 2026, launched 15:37, complete 15:45): Kaggle
+notebook `lonzhu/rl17-heldout-eval` (`kaggle/evaluate/`), run once. 10,000
+episodes (24 policies + random, 4 test conditions, held-out seeds 9,000,000 to
+9,000,099). CSV hash, manifest (`status complete`, `seed_scope held-out`) and report
+hashes checked locally. Outputs: `results/heldout/` (not tracked).
+Primary (pre-registered): grouped - PER hit rate, trained burst25_L4, tested
+burst25_L8 = 0.217 - 0.170 = +0.047, seed-level +0.050 / -0.030 / +0.120, 95%
+nested paired bootstrap CI [-0.043, +0.140]: unresolved (CI contains 0).
+Secondary, same training regime: grouped - PER +0.053 on burst25_L4 (CI
+[-0.010, +0.117]), +0.057 on clean (CI [-0.053, +0.157]), +0.080 on indep25 (CI
+[+0.017, +0.147], the only interval of the 32 hit comparisons that excludes 0;
+no multiplicity correction). Grouped - mixture on L8: +0.050, CI [-0.010, +0.110].
+Clean-trained grouped and PER are the same policy (identical weights, identical
+1,200 episodes): with no outage transitions in the buffer, grouped replay has
+one group and reduces exactly to PER, so those comparisons are 0 by construction.
+Random agent hit rate: 0.07 in every condition. Replay-allocation evidence
+(does PER oversample outage transitions?) still has to be computed from the
+replay logs; the proposal requires it together with the performance contrast.
+
+Replay allocation of the main grid (2 December 2026): `scripts/plot_diagnostics.py`
+run on all 24 replay logs (each decompressed and checked against its recorded
+SHA-256 first) and on the 24 frozen buffers; outputs in `results/main/analysis/`.
+Whole-run outage allocation ratio (draws / time-matched buffer share) under
+burst25_L4 training, seeds 0/1/2: PER 1.115 / 1.107 / 1.120, mixture 1.047 /
+1.058 / 1.061, grouped 1.001 / 1.000 / 0.999, uniform 0.998 / 0.998 / 1.000.
+PER's replay outage share is about 0.30 against a buffer share of about 0.27.
+The ratio is stable over the three thirds of training (PER 1.09-1.14). On the
+final frozen buffers, PER gives 1.13-1.18 on the PER runs' own buffers. Clean runs have no outage transitions
+(ratio undefined). Reading: PER does oversample outage transitions, in 3/3 seeds,
+by about 11 %; the held-out performance contrast is positive but unresolved.
+
+Final results folder (2 December 2026): `results/final/` (tracked) holds the
+Areg-style per-run files, the six notebook manifests, the held-out CSV with its
+manifest and the `paired_stats.py` reports, `all_runs.csv`, `heldout_by_policy.csv`,
+`replay_allocation.csv` and the diagnostic figures, built by
+`results/final/collect_final.py`. The whole-run allocation totals recomputed by
+the script match `plot_diagnostics.py` exactly.
+
+Git byte preservation (2 December 2026): `.gitattributes` now marks
+`results/final/**` and `results/lz/csv/**` as `-text`, like `validation/**` and
+`runs/**`. In commit `642cff3`, git had converted the CRLF line endings of the
+`results/lz/csv` files to LF, so the evaluation CSV hashes no longer matched
+their manifests. The original bytes are restored. Checked from the git index:
+every evaluation CSV now matches the `csv_sha256` in its manifest.
+

@@ -1,0 +1,60 @@
+{
+  "seed_scope": "held-out",
+  "n_seeds": 100,
+  "conditions": [
+    "clean",
+    "indep25",
+    "burst25_L4",
+    "burst25_L8"
+  ],
+  "reference_agents": [
+    "random"
+  ],
+  "commit": "680a144",
+  "learner": {
+    "lr": 0.00025,
+    "target_sync_every": 250
+  },
+  "steps": 300000,
+  "main_grid_manifests": {
+    "main_burst25_L4_seed0_manifest.json": {
+      "path": "/kaggle/input/notebooks/lonzhu/rl17-main-burst25-l4-seed0/study/main_burst25_L4_seed0_manifest.json",
+      "sha256": "8c032caadb18bf69ea314a4dce135b22d8f950ec8861908f273f5df02be8c32f"
+    },
+    "main_burst25_L4_seed1_manifest.json": {
+      "path": "/kaggle/input/notebooks/lonzhu/rl17-main-burst25-l4-seed1/study/main_burst25_L4_seed1_manifest.json",
+      "sha256": "50df69a50605a8629be4e8426163e0875d04e6839491df506651df5e6aa3defb"
+    },
+    "main_burst25_L4_seed2_manifest.json": {
+      "path": "/kaggle/input/notebooks/lonzhu/rl17-main-burst25-l4-seed2/study/main_burst25_L4_seed2_manifest.json",
+      "sha256": "ddf4dd0d0b172922e58ff0e821c59b2fe0813216fa6bb74b00326d8d10a27360"
+    },
+    "main_clean_seed0_manifest.json": {
+      "path": "/kaggle/input/notebooks/lonzhu/rl17-main-clean-seed0/study/main_clean_seed0_manifest.json",
+      "sha256": "53a1a4059bc3e688b23ae929b7f8a0010f112da22c0d91b01d99f0bd0bf237f1"
+    },
+    "main_clean_seed1_manifest.json": {
+      "path": "/kaggle/input/notebooks/lonzhu/rl17-main-clean-seed1/study/main_clean_seed1_manifest.json",
+      "sha256": "bda09c3de22954399f7996d3c1a883aa72a1501ae4bcc2dc25d3cd53102fb592"
+    },
+    "main_clean_seed2_manifest.json": {
+      "path": "/kaggle/input/notebooks/lonzhu/rl17-main-clean-seed2/study/main_clean_seed2_manifest.json",
+      "sha256": "cae8943e9d30efba5a04eec6564f1aa6d6258ac8b639468516f52ed96235c62d"
+    }
+  },
+  "results_csv": "eval_heldout.csv",
+  "results_sha256": "e75f9739d86792b2706b45b01eba00710c0dfb42d482e6c54d7ed73524322d21",
+  "episodes": 10000,
+  "evaluation_minutes": 3.4774982213973997,
+  "kaggle_cpus": 4,
+  "python": "3.13.18",
+  "smoke": false,
+  "stats_reports": {
+    "stats_all_hit.txt": "0ada945fb42920fae52d699e38645c6f606b315fade1b4b6bf8f399f2c6c37ad",
+    "stats_all_miss.txt": "c3e7017914c419dc47f457f954f0d8cab498fd08dcefdaf64dcbe619af74da5a",
+    "stats_all_return.txt": "8564754cb8bc4073644faa16b1a134c1fd1a801e02dfb19d9192737a0a958360",
+    "stats_all_timeout.txt": "ae64de57f17787397ac903651fef19824af0cb779e4f307fe2b075eec246ac38",
+    "stats_primary_hit.txt": "e89f690d9fe88674a7165f658e0945a3c5766d0754c76e3869eb1dd91a568c2d",
+    "stats_summary.txt": "7be014c2f47fa8c5d1f0f76877b063c173a681259babb9cbc5a1c34ec5e74979"
+  }
+}

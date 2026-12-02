@@ -1,0 +1,26 @@
+{
+  "ddqn_grouped_burst25_L4_seed2.batches.jsonl.gz": {
+    "uncompressed_sha256": "647d9541daf74e45bae49d416ad7a43a68c20176af9d58373de28e17c6ff6eb6",
+    "uncompressed_bytes": 130125067,
+    "gzip_sha256": "57791b4fef115778fc27f543509ad5c4920810bd0171d390fcc42a075bce87ff",
+    "gzip_bytes": 19408147
+  },
+  "ddqn_mixture_burst25_L4_seed2.batches.jsonl.gz": {
+    "uncompressed_sha256": "bc4e29fed6ec57d413bfb55a2b483d80cadfbda552e204cf5e0ec3ad861841e3",
+    "uncompressed_bytes": 134304382,
+    "gzip_sha256": "a8150b36f851019a1a930d96459482c6a182b70b30eddaf1e38356d9e7efd20f",
+    "gzip_bytes": 22137209
+  },
+  "ddqn_per_burst25_L4_seed2.batches.jsonl.gz": {
+    "uncompressed_sha256": "33f6ce9e3af215fd176274b04aea8f1fabdd304c8f109d6f114cd7416e385652",
+    "uncompressed_bytes": 134078049,
+    "gzip_sha256": "d8785a71ed596a508987dd50487d906463d6535c29d2fd8869af486c8384a917",
+    "gzip_bytes": 22428314
+  },
+  "ddqn_uniform_burst25_L4_seed2.batches.jsonl.gz": {
+    "uncompressed_sha256": "bdb40b085f6a76f6aafc43610a66da47b8593b6db91cb4a32ba6895374e45bbc",
+    "uncompressed_bytes": 129079719,
+    "gzip_sha256": "7b5d6ed6af7f8d4eea0317f61bec3c3d5871870b8d13fbfd330a752a85279c12",
+    "gzip_bytes": 18629414
+  }
+}

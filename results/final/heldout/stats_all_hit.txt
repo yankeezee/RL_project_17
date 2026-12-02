@@ -1,0 +1,192 @@
+grouped - per | train burst25_L4 | test burst25_L4 | hit
+  grouped 0.217  per 0.163  diff +0.053  95% nested paired bootstrap CI [-0.010, +0.117]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.050, s1: +0.040, s2: +0.070  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - per | train burst25_L4 | test burst25_L8 | hit
+  grouped 0.217  per 0.170  diff +0.047  95% nested paired bootstrap CI [-0.043, +0.140]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.050, s1: -0.030, s2: +0.120  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - per | train burst25_L4 | test clean | hit
+  grouped 0.243  per 0.187  diff +0.057  95% nested paired bootstrap CI [-0.053, +0.157]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.100, s1: -0.050, s2: +0.120  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - per | train burst25_L4 | test indep25 | hit
+  grouped 0.223  per 0.143  diff +0.080  95% nested paired bootstrap CI [+0.017, +0.147]  resolved
+  seed-level differences: s0: +0.080, s1: +0.050, s2: +0.110  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - per | train clean | test burst25_L4 | hit
+  grouped 0.247  per 0.247  diff +0.000  95% nested paired bootstrap CI [+0.000, +0.000]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.000, s1: +0.000, s2: +0.000  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - per | train clean | test burst25_L8 | hit
+  grouped 0.267  per 0.267  diff +0.000  95% nested paired bootstrap CI [+0.000, +0.000]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.000, s1: +0.000, s2: +0.000  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - per | train clean | test clean | hit
+  grouped 0.300  per 0.300  diff +0.000  95% nested paired bootstrap CI [+0.000, +0.000]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.000, s1: +0.000, s2: +0.000  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - per | train clean | test indep25 | hit
+  grouped 0.220  per 0.220  diff +0.000  95% nested paired bootstrap CI [+0.000, +0.000]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.000, s1: +0.000, s2: +0.000  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - mixture | train burst25_L4 | test burst25_L4 | hit
+  grouped 0.217  mixture 0.183  diff +0.033  95% nested paired bootstrap CI [-0.030, +0.097]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.060, s1: +0.030, s2: +0.010  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - mixture | train burst25_L4 | test burst25_L8 | hit
+  grouped 0.217  mixture 0.167  diff +0.050  95% nested paired bootstrap CI [-0.010, +0.110]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.060, s1: +0.050, s2: +0.040  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - mixture | train burst25_L4 | test clean | hit
+  grouped 0.243  mixture 0.183  diff +0.060  95% nested paired bootstrap CI [-0.007, +0.130]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.080, s1: +0.030, s2: +0.070  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - mixture | train burst25_L4 | test indep25 | hit
+  grouped 0.223  mixture 0.173  diff +0.050  95% nested paired bootstrap CI [-0.020, +0.133]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.110, s1: +0.010, s2: +0.030  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - mixture | train clean | test burst25_L4 | hit
+  grouped 0.247  mixture 0.213  diff +0.033  95% nested paired bootstrap CI [-0.080, +0.143]  unresolved (CI contains 0)
+  seed-level differences: s0: -0.070, s1: +0.040, s2: +0.130  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - mixture | train clean | test burst25_L8 | hit
+  grouped 0.267  mixture 0.207  diff +0.060  95% nested paired bootstrap CI [-0.077, +0.180]  unresolved (CI contains 0)
+  seed-level differences: s0: -0.080, s1: +0.150, s2: +0.110  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - mixture | train clean | test clean | hit
+  grouped 0.300  mixture 0.213  diff +0.087  95% nested paired bootstrap CI [-0.087, +0.227]  unresolved (CI contains 0)
+  seed-level differences: s0: -0.100, s1: +0.190, s2: +0.170  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - mixture | train clean | test indep25 | hit
+  grouped 0.220  mixture 0.250  diff -0.030  95% nested paired bootstrap CI [-0.113, +0.057]  unresolved (CI contains 0)
+  seed-level differences: s0: -0.090, s1: -0.030, s2: +0.030  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - uniform | train burst25_L4 | test burst25_L4 | hit
+  grouped 0.217  uniform 0.187  diff +0.030  95% nested paired bootstrap CI [-0.040, +0.100]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.050, s1: -0.010, s2: +0.050  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - uniform | train burst25_L4 | test burst25_L8 | hit
+  grouped 0.217  uniform 0.177  diff +0.040  95% nested paired bootstrap CI [-0.040, +0.117]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.060, s1: -0.020, s2: +0.080  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - uniform | train burst25_L4 | test clean | hit
+  grouped 0.243  uniform 0.197  diff +0.047  95% nested paired bootstrap CI [-0.033, +0.130]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.040, s1: +0.000, s2: +0.100  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - uniform | train burst25_L4 | test indep25 | hit
+  grouped 0.223  uniform 0.183  diff +0.040  95% nested paired bootstrap CI [-0.047, +0.133]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.120, s1: -0.010, s2: +0.010  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - uniform | train clean | test burst25_L4 | hit
+  grouped 0.247  uniform 0.253  diff -0.007  95% nested paired bootstrap CI [-0.090, +0.083]  unresolved (CI contains 0)
+  seed-level differences: s0: -0.060, s1: -0.020, s2: +0.060  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - uniform | train clean | test burst25_L8 | hit
+  grouped 0.267  uniform 0.280  diff -0.013  95% nested paired bootstrap CI [-0.113, +0.080]  unresolved (CI contains 0)
+  seed-level differences: s0: -0.100, s1: +0.010, s2: +0.050  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - uniform | train clean | test clean | hit
+  grouped 0.300  uniform 0.320  diff -0.020  95% nested paired bootstrap CI [-0.143, +0.097]  unresolved (CI contains 0)
+  seed-level differences: s0: -0.130, s1: -0.010, s2: +0.080  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+grouped - uniform | train clean | test indep25 | hit
+  grouped 0.220  uniform 0.203  diff +0.017  95% nested paired bootstrap CI [-0.083, +0.110]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.040, s1: -0.070, s2: +0.080  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+mixture - per | train burst25_L4 | test burst25_L4 | hit
+  mixture 0.183  per 0.163  diff +0.020  95% nested paired bootstrap CI [-0.047, +0.087]  unresolved (CI contains 0)
+  seed-level differences: s0: -0.010, s1: +0.010, s2: +0.060  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+mixture - per | train burst25_L4 | test burst25_L8 | hit
+  mixture 0.167  per 0.170  diff -0.003  95% nested paired bootstrap CI [-0.093, +0.087]  unresolved (CI contains 0)
+  seed-level differences: s0: -0.010, s1: -0.080, s2: +0.080  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+mixture - per | train burst25_L4 | test clean | hit
+  mixture 0.183  per 0.187  diff -0.003  95% nested paired bootstrap CI [-0.090, +0.080]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.020, s1: -0.080, s2: +0.050  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+mixture - per | train burst25_L4 | test indep25 | hit
+  mixture 0.173  per 0.143  diff +0.030  95% nested paired bootstrap CI [-0.050, +0.103]  unresolved (CI contains 0)
+  seed-level differences: s0: -0.030, s1: +0.040, s2: +0.080  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+mixture - per | train clean | test burst25_L4 | hit
+  mixture 0.213  per 0.247  diff -0.033  95% nested paired bootstrap CI [-0.143, +0.080]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.070, s1: -0.040, s2: -0.130  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+mixture - per | train clean | test burst25_L8 | hit
+  mixture 0.207  per 0.267  diff -0.060  95% nested paired bootstrap CI [-0.180, +0.077]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.080, s1: -0.150, s2: -0.110  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+mixture - per | train clean | test clean | hit
+  mixture 0.213  per 0.300  diff -0.087  95% nested paired bootstrap CI [-0.227, +0.087]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.100, s1: -0.190, s2: -0.170  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.
+mixture - per | train clean | test indep25 | hit
+  mixture 0.250  per 0.220  diff +0.030  95% nested paired bootstrap CI [-0.057, +0.113]  unresolved (CI contains 0)
+  seed-level differences: s0: +0.090, s1: +0.030, s2: -0.030  (100 eval seeds)
+  bootstrap: 10000 resamples, seed 0
+  scope: tested setup; shared-case dependence across training rows is not preserved.
+  Test cases are resampled within each row; this is not training-only uncertainty.

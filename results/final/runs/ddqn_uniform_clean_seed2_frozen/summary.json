@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "synthetic": false,
+  "source_sha256": "1f2dbd0f09effbebe3cde72576edf0659510cafe87ea8edc9be86ff708bf1714",
+  "buffer_size": 50000,
+  "buffer_outage_fraction": 0.0,
+  "beta": 1.0,
+  "methods": {
+    "uniform": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 2e-05,
+      "probability_max": 2e-05,
+      "effective_probability_support": 49999.99999999997,
+      "probability_quantiles": [
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05
+      ]
+    },
+    "per": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 3.862996145118821e-08,
+      "probability_max": 0.0001145227880725837,
+      "effective_probability_support": 17524.67319732983,
+      "probability_quantiles": [
+        3.862996145118821e-08,
+        6.87580521755548e-06,
+        1.1266509757208504e-05,
+        1.8393658678912694e-05,
+        0.0001145227880725837
+      ]
+    },
+    "mixture": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 1.0019314980725594e-05,
+      "probability_max": 6.726139403629185e-05,
+      "effective_probability_support": 34169.808821060215,
+      "probability_quantiles": [
+        1.0019314980725594e-05,
+        1.343790260877774e-05,
+        1.563325487860425e-05,
+        1.9196829339456346e-05,
+        6.726139403629185e-05
+      ]
+    },
+    "grouped": {
+      "expected_outage_mass": 0.0,
+      "allocation_difference": 0.0,
+      "allocation_ratio": null,
+      "probability_min": 3.862996145118821e-08,
+      "probability_max": 0.0001145227880725837,
+      "effective_probability_support": 17524.67319732983,
+      "probability_quantiles": [
+        3.862996145118821e-08,
+        6.87580521755548e-06,
+        1.1266509757208504e-05,
+        1.8393658678912694e-05,
+        0.0001145227880725837
+      ]
+    }
+  }
+}
