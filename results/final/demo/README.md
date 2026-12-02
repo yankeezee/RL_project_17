@@ -43,7 +43,24 @@ training seed 0 on L8:
 If the video shows 9000087 alone, it must say that this is one chosen example.
 A fair video shows 9000087 and 9000072, or adds a caption with the numbers above.
 
-## How to record
+## Ready-made videos (GIF)
+
+`make_demo_gif.py` already made the three side-by-side videos. No game window
+is used: the frames are read from ViZDoom's screen buffer at the native 320x240
+resolution, one per decision, enlarged 2x. A red banner marks each step where the
+agent's observation is lost. Each episode was checked against
+`eval_heldout.csv`: same outcome, return, length and lost-frame share.
+
+| file | content |
+|---|---|
+| `demo_L8_seed9000087.gif` | grouped hits, PER misses. PER fires at step 3 while its observation is lost |
+| `demo_L8_seed9000072.gif` | the opposite: PER hits, grouped misses |
+| `demo_L8_seed9000016.gif` | both hit |
+
+Rebuild: `python results/final/demo/make_demo_gif.py 9000087 9000072 9000016`.
+The same balance rule applies: do not show 9000087 alone without the numbers above.
+
+## How to record from the game window
 
 Run from the repository root on a machine with ViZDoom installed. One window
 opens per command, and the same `--seed` gives the same target motion and the

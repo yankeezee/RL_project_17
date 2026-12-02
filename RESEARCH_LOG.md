@@ -370,3 +370,11 @@ demo. With training seed 0 on L8, grouped hit and PER did not in 18 episodes,
 and the reverse happened in 13; among the heavy-loss episodes PER hits more
 often (9 vs 4).
 
+L8 demo videos (2 December 2026): `results/final/demo/make_demo_gif.py` made
+three side-by-side GIFs (grouped vs PER, trained with L4 bursts, training seed 0,
+held-out L8 seeds 9000087, 9000072 and 9000016). The frames come from ViZDoom's
+screen buffer, one per decision at the native resolution, with no window, and
+a banner marks lost observations. The outcome, return, length and lost-frame
+share of all 6 episodes were checked against `eval_heldout.csv`. The guide keeps
+the balance rule: 9000087 (grouped hits) is shown with 9000072 (PER hits).
+
