@@ -401,3 +401,11 @@ results (allocation, primary test, full grid, main table, joint view and cost),
 the L8 demo with both episodes, and the conclusion and limits. Its speaker
 notes run about 9.5 minutes. The source files are copied in `docs/presentation/`.
 
+Joint figure redesigned (2 December 2026): Leon found the joint view hard to
+read. `joint_allocation_efficiency_hit.png` now has one row per method and three
+side-by-side measures (outage replay against the fair share, the mean training
+hit rate and the held-out hit rate on L8 bursts). Each row shows the mean as a
+big dot, every seed and the seed range, with the value written beside it and
+the reference lines labelled. Same numbers. Slide 12 of the presentation uses
+it.
+

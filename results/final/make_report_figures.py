@@ -172,30 +172,54 @@ fig.savefig(OUT / "learning_curves.png", dpi=170)
 plt.close(fig)
 
 # ---------------------------------------------------------------- figure 2: joint view (burst training)
+# One row per method, three measures side by side. Big dot = mean of the 3
+# training seeds, small dots = each seed, thin bar = seed range.
 regime = "burst25_L4"
-panels = [("Outage allocation ratio\n(replayed / buffer share)", lambda s, k: float(alloc[(s, regime, k)]["allocation_ratio"]), 1.0, "fair share = 1"),
-          ("Sample efficiency\n(mean training hit rate, 0-300k)", lambda s, k: next(e["mean_train_hit_rate_0_300k"] for e in eff if e["method"] == s and e["train_regime"] == regime and e["train_seed"] == k), None, None),
-          ("Held-out hit rate\n(tested on burst25_L8)", lambda s, k: heldout_hit(s, regime, k, "burst25_L8"), random_hit["burst25_L8"], "random agent")]
-fig, axes = plt.subplots(1, 3, figsize=(12, 4.2), layout="constrained")
-xpos = np.arange(len(SAMPLERS))
-for ax, (title, get, ref, ref_label) in zip(axes, panels):
+ROWS = ("uniform", "per", "mixture", "grouped")
+
+
+def eff_of(s, k):
+    return next(e["mean_train_hit_rate_0_300k"] for e in eff
+                if e["method"] == s and e["train_regime"] == regime and e["train_seed"] == k)
+
+
+panels = [
+    ("Outage replay vs. fair share", "outage transitions replayed ÷ their buffer share",
+     lambda s, k: float(alloc[(s, regime, k)]["allocation_ratio"]), (0.97, 1.16), 1.0, "fair share", "{:.2f}"),
+    ("Learning during training", "mean training hit rate over 0-300k decisions",
+     eff_of, (0.09, 0.175), None, None, "{:.3f}"),
+    ("Held-out hit rate", "tested on L8 bursts, 100 shared seeds",
+     lambda s, k: heldout_hit(s, regime, k, "burst25_L8"), (0.0, 0.30), random_hit["burst25_L8"],
+     "random agent", "{:.3f}"),
+]
+fig, axes = plt.subplots(1, 3, figsize=(16, 4.9), sharey=True)
+fig.subplots_adjust(left=0.085, right=0.985, top=0.80, bottom=0.17, wspace=0.12)
+for ax, (title, subtitle, get, xlim, ref, ref_label, fmt) in zip(axes, panels):
     if ref is not None:
-        ax.axhline(ref, color=MUTED, linewidth=1, linestyle=(0, (3, 3)))
-        ax.annotate(ref_label, (-0.45, ref), xytext=(0, 3), textcoords="offset points",
-                    ha="left", va="bottom", fontsize=8.5, color=MUTED)
-    for i, s in enumerate(SAMPLERS):
+        ax.axvline(ref, color=MUTED, linewidth=1.2, linestyle=(0, (4, 3)), zorder=1)
+        ax.text(ref, -0.75, ref_label, ha="center", va="bottom", fontsize=10, color=MUTED)
+    for y, s in enumerate(ROWS):
         vals = [get(s, k) for k in SEEDS]
-        ax.scatter(i + np.array([-0.12, 0, 0.12]), vals, s=46, marker=MARKER[s], color=COLOR[s],
-                   edgecolors="white", linewidths=1.5, zorder=3)
-        ax.hlines(np.mean(vals), i - 0.28, i + 0.28, color=INK, linewidth=2, zorder=4)
-    ax.set_xticks(xpos, [LABEL[s] for s in SAMPLERS])
-    ax.set_xlim(-0.5, len(SAMPLERS) - 0.5)
-    ax.set_title(title, fontsize=10)
-    ax.grid(axis="x", visible=False)
-axes[2].set_ylim(bottom=0)
-fig.suptitle("Trained on burst25_L4: replay allocation, sample efficiency and held-out hit rate\n"
-             "dots = 3 training seeds (0, 1, 2 from left), black bar = mean",
-             color=INK, fontweight="bold", fontsize=10.5)
+        m = float(np.mean(vals))
+        ax.plot([min(vals), max(vals)], [y, y], color=COLOR[s], alpha=0.35, linewidth=7,
+                solid_capstyle="round", zorder=2)
+        ax.scatter(vals, [y] * 3, s=38, color=COLOR[s], edgecolors="white", linewidths=1.2, zorder=3)
+        ax.scatter(m, y, s=230, color=COLOR[s], edgecolors="white", linewidths=2.5, zorder=4)
+        ax.text(max(vals) + (xlim[1] - xlim[0]) * 0.035, y, fmt.format(m), va="center", ha="left",
+                fontsize=13, fontweight="bold", color=INK)
+    ax.set_xlim(*xlim)
+    ax.set_ylim(len(ROWS) - 0.4, -0.9)
+    if ref == 1.0:
+        ax.set_xticks([1.00, 1.05, 1.10, 1.15])
+    ax.set_yticks(range(len(ROWS)), [LABEL[s] for s in ROWS], fontsize=14, color=INK)
+    ax.tick_params(axis="y", length=0)
+    ax.tick_params(axis="x", labelsize=11)
+    ax.spines["left"].set_visible(False)
+    ax.grid(axis="y", visible=False)
+    ax.text(0, 1.20, title, transform=ax.transAxes, fontsize=16, fontweight="bold", color=INK, va="bottom")
+    ax.text(0, 1.07, subtitle, transform=ax.transAxes, fontsize=11.5, color=MUTED, va="bottom")
+fig.text(0.085, 0.025, "Trained with L4 bursts. Big dot = mean of 3 training seeds, small dots = each seed, "
+         "bar = range across seeds.", fontsize=11, color=MUTED)
 fig.savefig(OUT / "joint_allocation_efficiency_hit.png", dpi=170)
 plt.close(fig)
 
