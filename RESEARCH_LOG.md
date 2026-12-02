@@ -413,3 +413,8 @@ Presentation (2 December 2026): all animations removed at Leon's request. The
 elements no longer rise in on arrival, and there were no slide-to-slide
 transitions.
 
+Presentation (2 December 2026): the slide-4 sampler formulas are now
+LaTeX-style images (uniform, PER with its priority, mixture, grouped PER), drawn
+with matplotlib mathtext in the Computer Modern font by
+`docs/presentation/make_formulas.py`. The formulas are those of the proposal.
+
