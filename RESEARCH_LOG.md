@@ -409,3 +409,7 @@ big dot, every seed and the seed range, with the value written beside it and
 the reference lines labelled. Same numbers. Slide 12 of the presentation uses
 it.
 
+Presentation (2 December 2026): all animations removed at Leon's request. The
+elements no longer rise in on arrival, and there were no slide-to-slide
+transitions.
+

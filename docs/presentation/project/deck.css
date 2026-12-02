@@ -69,5 +69,3 @@ section.dark .label { color: var(--on-dark); }
 .cell { width: 44px; height: 30px; border-radius: 4px; background: var(--seen); }
 .cell.lost { background: var(--lost); }
 
-.rise { animation: rise 600ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 120ms); }
-@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
