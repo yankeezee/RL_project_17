@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "synthetic": false,
+  "source_sha256": "5448ef7b40468bc6956bafed1b968ec76ea1b1d2056c82d70d28cd30bc8219a8",
+  "buffer_size": 50000,
+  "buffer_outage_fraction": 0.26702,
+  "beta": 1.0,
+  "methods": {
+    "uniform": {
+      "expected_outage_mass": 0.26702000000000004,
+      "allocation_difference": 5.551115123125783e-17,
+      "allocation_ratio": 1.0000000000000002,
+      "probability_min": 2e-05,
+      "probability_max": 2e-05,
+      "effective_probability_support": 49999.99999999997,
+      "probability_quantiles": [
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05,
+        2e-05
+      ]
+    },
+    "per": {
+      "expected_outage_mass": 0.2856565483151145,
+      "allocation_difference": 0.01863654831511452,
+      "allocation_ratio": 1.0697945783653453,
+      "probability_min": 4.386811365022054e-08,
+      "probability_max": 0.0001721162150094945,
+      "effective_probability_support": 20484.53689478167,
+      "probability_quantiles": [
+        4.386811365022054e-08,
+        8.968668254804572e-06,
+        1.5011269209697516e-05,
+        2.260878676300935e-05,
+        0.0001721162150094945
+      ]
+    },
+    "mixture": {
+      "expected_outage_mass": 0.27633827415755724,
+      "allocation_difference": 0.00931827415755726,
+      "allocation_ratio": 1.0348972891826727,
+      "probability_min": 1.002193405682511e-05,
+      "probability_max": 9.605810750474725e-05,
+      "effective_probability_support": 36758.85737393875,
+      "probability_quantiles": [
+        1.002193405682511e-05,
+        1.4484334127402286e-05,
+        1.750563460484876e-05,
+        2.1304393381504676e-05,
+        9.605810750474725e-05
+      ]
+    },
+    "grouped": {
+      "expected_outage_mass": 0.26702,
+      "allocation_difference": 0.0,
+      "allocation_ratio": 1.0,
+      "probability_min": 4.501259144672998e-08,
+      "probability_max": 0.0001766065650634823,
+      "effective_probability_support": 20389.287563686594,
+      "probability_quantiles": [
+        4.501259144672998e-08,
+        8.996847217650839e-06,
+        1.5053749172997733e-05,
+        2.2605342721143648e-05,
+        0.0001766065650634823
+      ]
+    }
+  }
+}

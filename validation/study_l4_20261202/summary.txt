@@ -1,0 +1,17 @@
+          method      train_regime         condition          episodes       train_seeds          hit_rate            return         miss_rate      timeout_rate  missing_fraction
+         grouped        burst25_L4        burst25_L4               300                 3             0.153             0.076             0.847             0.000             0.225
+         grouped        burst25_L4        burst25_L8               300                 3             0.143             0.064             0.850             0.007             0.188
+         grouped        burst25_L4             clean               300                 3             0.153             0.075             0.840             0.007             0.000
+         grouped        burst25_L4           indep25               300                 3             0.150             0.076             0.850             0.000             0.235
+         mixture        burst25_L4        burst25_L4               300                 3             0.107             0.026             0.877             0.017             0.216
+         mixture        burst25_L4        burst25_L8               300                 3             0.097             0.014             0.883             0.020             0.180
+         mixture        burst25_L4             clean               300                 3             0.113             0.032             0.860             0.027             0.000
+         mixture        burst25_L4           indep25               300                 3             0.100             0.022             0.897             0.003             0.233
+             per        burst25_L4        burst25_L4               300                 3             0.153             0.068             0.827             0.020             0.225
+             per        burst25_L4        burst25_L8               300                 3             0.140             0.054             0.847             0.013             0.187
+             per        burst25_L4             clean               300                 3             0.153             0.064             0.827             0.020             0.000
+             per        burst25_L4           indep25               300                 3             0.133             0.052             0.860             0.007             0.240
+         uniform        burst25_L4        burst25_L4               300                 3             0.157             0.063             0.827             0.017             0.218
+         uniform        burst25_L4        burst25_L8               300                 3             0.153             0.061             0.833             0.013             0.184
+         uniform        burst25_L4             clean               300                 3             0.150             0.057             0.830             0.020             0.000
+         uniform        burst25_L4           indep25               300                 3             0.150             0.060             0.833             0.017             0.233

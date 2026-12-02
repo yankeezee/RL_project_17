@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "synthetic": false,
+  "alpha": 0.6,
+  "epsilon": 1e-06,
+  "buffer_size": 50000,
+  "group_sizes": [
+    36344,
+    13656
+  ],
+  "sha256": "5486308083dc9285bee657e9d431742bb845964033fb645bba238114bbd8100c",
+  "metadata": {
+    "experiment_kind": "training",
+    "collector_method": "mixture",
+    "decisions": 300000,
+    "training_seed": 5,
+    "source_sha256": {
+      "train.py": "1ecfac9de070b7fe38bb17ae4b86df61c8d15bf15d0f061def0170ee5deceb08",
+      "replay.py": "cc0e4fc8e9be77a6b22d74655136fe6a097f81a5599133bbc8eaa4f9db63be01",
+      "networks.py": "e1d0ee3ef333a99fbc18970fac9ba1806a94743f5393ce7fb6daaae6c63d0a01",
+      "env/doom_env.py": "829f43b9e0e641d47e8f84599484fb204e052eb1a6f4ad2fe794f401c9c2b6b8",
+      "env/outage.py": "913681defb824375c0511bd34e57b4fc4cbe8acdbb27ebc82742c889fe672f3f",
+      "env/seeds.py": "c460e50ce24d6652787d2c72c2bf0a73e31b45a57725e031320c38e7272721a9",
+      "provenance.py": "7f2b341c576092a8168deec86826fdfea7bd9d3082e2a6304aabc75acfb3b7b4",
+      "outage_replay/__init__.py": "9817dd2d993b1f7e3c875c0a0afef5a488cdefee004cecdd5605de54da5bec97",
+      "outage_replay/buffer.py": "ab52ebf87cce0040ba90881c0f5fdf9c20a09ab6458bf7d57ffe99fadd63669d",
+      "outage_replay/diagnostics.py": "2852787b7992bffee3742714f791e6cc159e5275593daa4cbdbf794b40b5b9ae",
+      "outage_replay/frozen.py": "a2346692b9d1a35e6ee19ec6aa654b01a3f07687796eb4c6ebd42c02c5a94043"
+    }
+  }
+}
