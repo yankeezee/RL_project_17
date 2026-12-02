@@ -358,3 +358,15 @@ by method pair and shows the mean, the CI and the seed-level differences, with
 the values written next to each row and the primary comparison highlighted.
 Same numbers as before.
 
+L8 demo preparation (2 December 2026), as the team asked: `watch.py` has a new
+`--checkpoint` option (greedy play of a trained `.pt`, same policy code as
+`evaluate.py`) and `--no-window`. The guide is `results/final/demo/README.md`:
+the grouped and PER agents trained with L4 bursts, training seed 0, on held-out
+L8 seeds where both agents lose at least 20 % of their frames. Suggested seeds:
+9000087 (grouped hits, PER misses), 9000072 (the opposite) and 9000016 (both
+hit). `watch.py` reproduced the outcome, return, length and lost-frame share of
+these 6 episodes exactly as in `eval_heldout.csv`. The guide asks for a balanced
+demo. With training seed 0 on L8, grouped hit and PER did not in 18 episodes,
+and the reverse happened in 13; among the heavy-loss episodes PER hits more
+often (9 vs 4).
+
