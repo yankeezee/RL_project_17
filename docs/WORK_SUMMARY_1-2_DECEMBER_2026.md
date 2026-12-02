@@ -149,9 +149,28 @@ the buffer share at each draw (1 = fair share). Burst-trained runs:
 - So the mechanism in the hypothesis is present, but small, and the performance
   contrast is unresolved. The proposal needs both for support.
 
-## Part 6: files added
+## Part 6: report figures and tables (2 December)
 
-- `results/final/`: the final results.
+`results/final/make_report_figures.py` builds `results/final/report/`. Its
+README has tables ready to paste into the report.
+
+- **Learning curves.** The two training regimes, mean of 3 seeds with a
+  min-max band. Under bursts, grouped is highest over the last 50k decisions, and
+  uniform is lowest.
+- **Joint view (burst training).**
+  - The allocation ratio is PER 1.11, mixture 1.06, grouped 1.00 and uniform 1.00.
+  - Sample efficiency (the mean training hit rate over the run; descriptive, not
+    pre-registered) is grouped 0.144, mixture 0.135, PER 0.131 and uniform 0.118.
+  - The held-out hit rate on L8 is grouped 0.217 and the others 0.167-0.177.
+- **Held-out hit rate** for every method, training regime and test condition.
+- **All 128 planned comparisons** are in one CSV, computed with the same function
+  as the official reports.
+- **Cost.** Grouping adds no measurable cost over PER: about 1.25 ms per batch
+  for the sampler, and 27 minutes per run for both.
+
+## Part 7: files added
+
+- `results/final/`: the final results, and `results/final/report/` (figures and tables).
   - `all_runs.csv`, `heldout_by_policy.csv` and `replay_allocation.csv`;
   - the held-out CSV with its manifest and the `paired_stats.py` reports;
   - the per-run files and the manifests;

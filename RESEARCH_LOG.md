@@ -322,3 +322,16 @@ Git byte preservation (2 December 2026): `.gitattributes` now marks
 their manifests. The original bytes are restored. Checked from the git index:
 every evaluation CSV now matches the `csv_sha256` in its manifest.
 
+Report figures and tables (2 December 2026): `results/final/make_report_figures.py`
+builds `results/final/report/`. It makes three figures (learning curves; a joint
+view of allocation, sample efficiency and held-out hit rate; held-out hit rate by
+condition) and four CSV tables (all 128 planned comparisons through
+`paired_stats.compare`, held-out means, sample efficiency, wall-clock). The
+primary comparison in `comparisons.csv` equals `stats_primary_hit.txt`.
+Burst-trained means (3 seeds), sample efficiency (mean training hit rate over
+0-300k, descriptive, not pre-registered): uniform 0.118, PER 0.131, mixture 0.135,
+grouped 0.144. Cost: grouping adds no measurable cost over PER (sampler 1.25 vs
+1.27 ms per batch under bursts; training 27.0 vs 26.9 min). A "first decision
+with training hit >= 0.15" column was tried and dropped: early noise in the
+100-episode rate makes it meaningless.
+
