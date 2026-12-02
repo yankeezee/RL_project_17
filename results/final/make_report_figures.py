@@ -248,40 +248,75 @@ write_csv(OUT / "main_results_table.csv", main_rows)
 (OUT / "main_results_table.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
 
 # ---------------------------------------------------------------- figure 4: paired differences with CIs
+from matplotlib.lines import Line2D
+from matplotlib.transforms import blended_transform_factory
+
 PAIR_LABEL = {("grouped", "per"): "Grouped − PER", ("grouped", "mixture"): "Grouped − Mixture",
               ("grouped", "uniform"): "Grouped − Uniform", ("mixture", "per"): "Mixture − PER"}
+ACCENT, SEED_INK, BAND = "#257de0", "#8c8c8c", "#fdf3dc"
 hit = [c for c in comparisons if c["metric"] == "hit"]
-fig, axes = plt.subplots(1, 2, figsize=(12, 8.2), sharey=True, sharex=True, layout="constrained")
-labels = []
-for ax, regime in zip(axes, ("burst25_L4", "clean")):   # primary regime first
-    y = 0
-    ticks = []
+
+
+def forest(regime, path, title, note=None):
+    fig, ax = plt.subplots(figsize=(9.8, 7.4))
+    fig.subplots_adjust(left=0.22, right=0.70, top=0.86, bottom=0.12)
+    text_at = blended_transform_factory(ax.transAxes, ax.transData)
+    y, header_rows = 0.0, []
     for a, b in PLANNED_PAIRS:
+        header_rows.append((y, PAIR_LABEL[(a, b)]))
+        y += 0.9
         for c in CONDITIONS:
             r = next(x for x in hit if (x["a"], x["b"], x["train_regime"], x["test_condition"]) == (a, b, regime, c))
-            ink = INK if r["ci_excludes_0"] else MUTED
-            ax.hlines(y, r["ci_low"], r["ci_high"], color=ink, linewidth=2.2 if r["primary"] else 1.6)
-            ax.scatter([r[f"diff_seed{k}"] for k in SEEDS], [y] * 3, s=14, color=COLOR[a], alpha=0.75,
-                       edgecolors="none", zorder=3)
-            ax.scatter(r["diff"], y, s=70 if r["primary"] else 44, marker="D" if r["primary"] else "o",
-                       color=INK, edgecolors="white", linewidths=1.5, zorder=4)
-            ticks.append((y, f"{PAIR_LABEL[(a, b)]} | {COND_SHORT[c]}" + ("  (primary)" if r["primary"] else "")))
+            if r["primary"]:
+                ax.axhspan(y - 0.45, y + 0.45, color=BAND, zorder=0, linewidth=0)
+            ax.plot([r["ci_low"], r["ci_high"]], [y, y], color=ACCENT, linewidth=3.2,
+                    solid_capstyle="round", zorder=2)
+            ax.scatter([r[f"diff_seed{k}"] for k in SEEDS], [y] * 3, marker="|", s=90,
+                       color=SEED_INK, linewidths=1.6, zorder=3)
+            ax.scatter(r["diff"], y, s=62, facecolor="white", edgecolor=ACCENT, linewidths=2.2, zorder=4)
+            ax.text(-0.015, y, COND_SHORT[c], transform=text_at, ha="right", va="center",
+                    fontsize=9.5, color=INK)
+            weight = "bold" if r["primary"] else "normal"
+            ax.text(1.03, y, f"{r['diff']:+.3f}", transform=text_at, ha="left", va="center",
+                    fontsize=9.5, color=INK, fontweight=weight, family="DejaVu Sans Mono")
+            ax.text(1.20, y, f"[{r['ci_low']:+.3f}, {r['ci_high']:+.3f}]", transform=text_at,
+                    ha="left", va="center", fontsize=9.5, color=MUTED, fontweight=weight,
+                    family="DejaVu Sans Mono")
+            if r["primary"]:
+                ax.text(1.03, y + 0.42, "primary comparison", transform=text_at, ha="left",
+                        va="top", fontsize=8, color="#9a6a00")
             y += 1
-        y += 0.8
-    ax.axvline(0, color=MUTED, linewidth=1)
-    ax.set_title(f"Trained on {regime}")
+        y += 0.6
+    for hy, label in header_rows:
+        ax.text(-0.015, hy, label, transform=text_at, ha="right", va="center", fontsize=10,
+                fontweight="bold", color=INK)
+    ax.text(1.03, -0.9, "mean", transform=text_at, ha="left", va="center", fontsize=8.5, color=MUTED)
+    ax.text(1.20, -0.9, "95% CI", transform=text_at, ha="left", va="center", fontsize=8.5, color=MUTED)
+    ax.axvline(0, color=MUTED, linewidth=1, linestyle=(0, (4, 3)), zorder=1)
+    ax.set_ylim(y - 0.4, -1.4)
+    ax.set_xlim(-0.25, 0.25)
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
     ax.grid(axis="y", visible=False)
-    labels = labels or ticks   # row labels of the first (burst-trained) panel, which holds the primary
-axes[0].set_yticks([t for t, _ in labels], [l for _, l in labels], fontsize=8.5)
-axes[0].invert_yaxis()
-for ax in axes:
     ax.set_xlabel("Difference in held-out hit rate (a − b)")
-axes[1].text(0.98, 0.995, "Clean training: grouped = PER (one group),\nso grouped − PER is 0 by construction",
-             transform=axes[1].transAxes, ha="right", va="top", fontsize=8.5, color=MUTED)
-fig.suptitle("Paired differences in held-out hit rate, 95% nested paired bootstrap CI\n"
-             "black dot = mean over 3 training seeds × 100 test seeds; coloured dots = each training seed; "
-             "black interval = CI excludes 0, grey = contains 0",
-             color=INK, fontweight="bold", fontsize=10)
-fig.savefig(OUT / "paired_differences_ci.png", dpi=170)
-plt.close(fig)
+    fig.text(0.02, 0.965, title, fontsize=12.5, fontweight="bold", color=INK, va="top")
+    fig.text(0.02, 0.925, "95% nested paired bootstrap CI · 3 training seeds × 100 shared held-out seeds",
+             fontsize=9.5, color=MUTED, va="top")
+    handles = [Line2D([], [], marker="o", linestyle="none", markerfacecolor="white", markeredgecolor=ACCENT,
+                      markeredgewidth=2.2, markersize=8, label="mean difference"),
+               Line2D([], [], color=ACCENT, linewidth=3.2, solid_capstyle="round", label="95% CI"),
+               Line2D([], [], marker="|", linestyle="none", color=SEED_INK, markersize=10,
+                      markeredgewidth=1.6, label="each training seed")]
+    fig.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.02, 0.0), ncols=3, fontsize=9)
+    if note:
+        fig.text(0.98, 0.012, note, ha="right", va="bottom", fontsize=8.5, color=MUTED)
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
+forest("burst25_L4", OUT / "paired_differences_ci.png",
+       "Held-out hit-rate differences — trained with L4 bursts")
+forest("clean", OUT / "paired_differences_ci_clean.png",
+       "Held-out hit-rate differences — trained on clean observations",
+       note="Grouped − PER is 0 by construction: with no outage transitions, grouped = PER.")
 print("main table and paired differences written")

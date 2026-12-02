@@ -351,3 +351,10 @@ CI and the seed-level differences, with the primary comparison marked. Both are
 built by `make_report_figures.py`; the values equal `comparisons.csv` and the
 `paired_stats.py` reports.
 
+Paired-difference plot redesigned (2 December 2026): one figure per training
+regime (`paired_differences_ci.png` for L4-burst training,
+`paired_differences_ci_clean.png` for clean training). Each figure groups the rows
+by method pair and shows the mean, the CI and the seed-level differences, with
+the values written next to each row and the primary comparison highlighted.
+Same numbers as before.
+

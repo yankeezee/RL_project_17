@@ -14,7 +14,8 @@ same as in those reports.
 | `joint_allocation_efficiency_hit.png` | burst-trained runs: outage allocation ratio, sample efficiency and held-out hit rate on burst25_L8, side by side, one dot per seed |
 | `heldout_hit_by_condition.png` | held-out hit rate for every method × training regime × test condition, with the seeds and the random agent |
 | `main_results_table.md` / `.csv` | **main results table**: held-out hit rate per method × test condition, for both training regimes, mean of 3 seeds with the seed min-max, plus the random agent (the `.md` is ready to paste) |
-| `paired_differences_ci.png` | **paired differences with 95 % CIs**: all 4 planned pairs × 4 test conditions, burst-trained (left, with the primary comparison marked) and clean-trained (right); each training seed's difference is shown too |
+| `paired_differences_ci.png` | **paired differences with 95 % CIs, trained with L4 bursts**: the 4 planned pairs × 4 test conditions. Each row shows the mean difference (circle), the CI (line), each training seed's difference (ticks) and the values; the primary comparison is highlighted |
+| `paired_differences_ci_clean.png` | the same for clean-trained runs (grouped − PER is 0 by construction) |
 | `comparisons.csv` | all 128 planned comparisons: 4 pairs × 2 regimes × 4 test conditions × 4 metrics. Columns: difference, 95 % CI, seed-level differences, and a `primary` flag |
 | `heldout_table.csv` | held-out means per method × regime × test condition: hit (overall and per seed), return, miss, timeout, random-agent hit |
 | `sample_efficiency.csv` | per run: mean training hit rate over 0-300k, last 25k, allocation ratio, held-out hit in its own regime and on burst25_L8 |
