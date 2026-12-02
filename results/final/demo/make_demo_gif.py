@@ -144,7 +144,7 @@ def make(seed, reference):
         draw.text((8, 8), f"Same held-out episode (seed {seed}), test condition: 25% of images lost in bursts (L8)",
                   font=F_TEXT, fill=INK)
         draw.text((8, 30), "Both agents trained with L4 bursts, training seed 0, greedy actions. "
-                  "One rocket; it leaves the launcher about 2 steps after FIRE is pressed.",
+                  "One rocket. It leaves the launcher about 2 steps after FIRE is pressed.",
                   font=F_TEXT, fill=MUTED)
         for j, (s, label) in enumerate(AGENTS):
             f, result = runs[s]

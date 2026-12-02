@@ -422,3 +422,8 @@ Presentation script (2 December 2026): `docs/presentation/SCRIPT.md` gathers
 the speaker notes of the 14 slides into one file to read or print, with an
 estimated time per slide (1,371 words, about 9.5 minutes of speech).
 
+Demo GIFs for Google Slides (2 December 2026): Google Slides refuses images over
+25 megapixels, counting every frame of an animated GIF, and the 9000099 GIF was
+25.5 MP. `results/final/demo/shrink_for_google_slides.py` writes
+`*_gslides.gif` versions under 20 MP. The GIF header no longer has a semicolon.
+
