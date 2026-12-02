@@ -1,9 +1,9 @@
 # Final results: main grid and held-out evaluation (2 December 2026)
 
-This folder has the small files of the 24 final runs and of their held-out
-evaluation. The large files (checkpoints, gzip replay logs, about 0.4 GB) are
-not in git; they are kept in `results/main/` on Leon's machine and in the Kaggle
-notebook outputs. How the runs were chosen and launched: `docs/BUDGET_DECISION.md`.
+This folder has the small files of the 24 final runs, including their
+checkpoints, and of their held-out evaluation. The large files (gzip replay logs
+and frozen buffers, about 0.6 GB) are not in git; they are kept in `results/main/`
+on Leon's machine and in the Kaggle notebook outputs. How the runs were chosen and launched: `docs/BUDGET_DECISION.md`.
 Day-by-day record: `RESEARCH_LOG.md`.
 
 ## Setup
@@ -29,6 +29,7 @@ Day-by-day record: `RESEARCH_LOG.md`.
 | `heldout/stats_all_{hit,return,miss,timeout}.txt` | all planned pairs, both training regimes, all test conditions |
 | `heldout/stats_summary.txt` | mean per method × training regime × test condition |
 | `heldout/heldout_eval_run.json` | the notebook record (input manifest hashes, CSV hash, report hashes) |
+| `checkpoints/` | the 24 final policy checkpoints (`ddqn_<sampler>_<regime>_seed<k>.pt`, 34 KB each). Each SHA-256 equals `checkpoint_sha256` in `runs/<run>_config.json`. Evaluate with `evaluate.py --checkpoints <dir>` on Linux only, after copying each `.pt` next to its `_config.json` (the scenario-asset hash check fails on Windows) |
 | `runs/` | per run: `_config.json`, `_logs.csv` (one row per 1,000 decisions), `_summary.csv`, `_frozen/summary.json`; the six notebook manifests; the replay-log SHA-256 records |
 | `figures/` | `scripts/plot_diagnostics.py` figures: one replay figure per run and one frozen-buffer figure per run |
 | `collect_final.py` | the script that built this folder |

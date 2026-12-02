@@ -335,3 +335,10 @@ grouped 0.144. Cost: grouping adds no measurable cost over PER (sampler 1.25 vs
 with training hit >= 0.15" column was tried and dropped: early noise in the
 100-episode rate makes it meaningless.
 
+Checkpoints shared in git (2 December 2026): the 24 final checkpoints (34 KB
+each, 0.8 MB in total) are added to `results/final/checkpoints/`, so the team can
+get them without Kaggle. Each SHA-256 was checked against `checkpoint_sha256`
+in its training config. `collect_final.py` now copies them as well, with the
+same check. A rerun reproduced every other file in `results/final/`
+byte-for-byte. The replay logs and frozen buffers (about 0.6 GB) stay out of git.
+

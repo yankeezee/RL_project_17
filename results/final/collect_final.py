@@ -9,6 +9,7 @@ Inputs (not tracked by git, too large):
 """
 import csv
 import gzip
+import hashlib
 import json
 import shutil
 from collections import defaultdict
@@ -21,7 +22,7 @@ REGIMES, SEEDS = ("clean", "burst25_L4"), (0, 1, 2)
 CONDITIONS = ("clean", "indep25", "burst25_L4", "burst25_L8")
 THIRDS = ((0, 100_000), (100_000, 200_000), (200_000, 300_000))
 
-for sub in ("runs", "heldout", "figures"):
+for sub in ("runs", "heldout", "figures", "checkpoints"):
     shutil.rmtree(DEST / sub, ignore_errors=True)
     (DEST / sub).mkdir(parents=True)
 
@@ -51,6 +52,9 @@ for regime in REGIMES:
             run = f"ddqn_{sampler}_{regime}_seed{seed}"
             for suffix in ("_config.json", "_logs.csv", "_summary.csv"):
                 shutil.copy2(study / f"{run}{suffix}", DEST / "runs")
+            config = json.loads((study / f"{run}_config.json").read_text())
+            assert hashlib.sha256((study / f"{run}.pt").read_bytes()).hexdigest() == config["checkpoint_sha256"], run
+            shutil.copy2(study / f"{run}.pt", DEST / "checkpoints")
             (DEST / "runs" / f"{run}_frozen").mkdir()
             shutil.copy2(study / f"{run}_frozen" / "analysis" / "summary.json",
                          DEST / "runs" / f"{run}_frozen" / "summary.json")
