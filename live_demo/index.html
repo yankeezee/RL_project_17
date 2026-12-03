@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Live ViZDoom · Grouped replay</title>
+<style>
+:root{color-scheme:dark;--bg:#101822;--ink:#f4f4ef;--muted:#aebdcd;--mint:#88e4c0;--coral:#ffab93;--edge:#375061}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",sans-serif}main{max-width:1180px;margin:auto;padding:38px 24px}h1{font-size:clamp(2rem,6vw,4.1rem);letter-spacing:-.05em;line-height:1.04;margin:0 0 12px}h2{font-size:1.3rem;margin:0 0 10px}p{margin:0 0 18px}.intro{max-width:780px;color:var(--muted)}form,.pair{display:grid;gap:16px}form{grid-template-columns:1.45fr 1.15fr 1fr auto;align-items:end;margin:25px 0 17px}label{display:grid;gap:5px;font-weight:600}select,input,button{width:100%;font:inherit;padding:9px 12px;border-radius:6px;border:1px solid var(--edge);background:#192735;color:var(--ink)}button{background:var(--mint);color:#08241c;font-weight:750;cursor:pointer}button:disabled{opacity:.55;cursor:progress}.pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.viewport{background:#1b2c3c;border:1px solid var(--edge);width:100%;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}.viewport img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.viewport img[hidden]{display:none}.viewport:has(img:not([hidden])) span{display:none}.state{margin:12px 0 4px;font-weight:700}.ok{color:var(--mint)}.lost{color:var(--coral)}.meta,#status,.caption{color:var(--muted)}.track{display:flex;gap:2px;min-height:12px;margin:12px 0}.tick{height:12px;width:5px;background:var(--mint)}.tick.lost{background:var(--coral)}.caption{border-top:1px solid var(--edge);padding-top:16px;margin-top:22px}a{color:var(--mint)}@media(max-width:700px){form{grid-template-columns:1fr 1fr}.pair{grid-template-columns:1fr}}
+</style>
+<main><h1>What happens when the view goes dark?</h1><p class="intro">Run Grouped PER and standard PER in the same live ViZDoom scenario. A simulated sensor dropout leaves the world moving while the policy works with an older target observation.</p>
+<form id="settings"><label>Trained policies<select name="series"><option value="leon">Leon · Kaggle</option><option value="local">Anastasiia · laptop</option></select></label><label>Observation channel<select name="condition"><option value="burst25_L8">L8 bursts · 25% loss</option><option value="burst25_L4">L4 bursts · 25% loss</option><option value="indep25">Independent · 25% loss</option><option value="clean">Clean observations</option></select></label><label>Scenario seed<input name="seed" type="number" min="0" max="2147483647" value="9000001" required></label><button>Run live episode</button></form>
+<p id="status" role="status">Ready</p>
+<div class="pair">
+ <section id="grouped"><h2>Grouped PER</h2><div class="viewport"><span>Waiting for the engine</span><img hidden alt="ViZDoom observer view"></div><p class="state"></p><p class="meta"></p><div class="track" aria-label="Observation availability by decision"></div></section><section id="per"><h2>Standard PER</h2><div class="viewport"><span>Waiting for the engine</span><img hidden alt="ViZDoom observer view"></div><p class="state"></p><p class="meta"></p><div class="track" aria-label="Observation availability by decision"></div></section>
+</div><p class="caption">The panels show the observer view. The policies receive a feature vector. Coral marks decisions with no new observation. Both policies begin with the same scenario seed and share the observation sequence while both are active.</p>
+<p><a href="https://yankeezee.github.io/RL_project_17/">Study results and replay simulator</a></p></main>
+<script>
+const form=document.querySelector('form'), button=form.querySelector('button'), status=document.querySelector('#status');
+const panels=Object.fromEntries(['grouped','per'].map(id=>[id,document.getElementById(id)]));
+function update(event){
+  if(event.type==='error') throw Error(event.message);
+  if(event.type==='start') status.textContent=event.label+' · training seed '+event.trainSeed+' · scenario seed '+event.seed;
+  if(event.type==='frame'){
+    for(const [id,frame] of Object.entries(event.policies)){
+      const panel=panels[id], img=panel.querySelector('img'), state=panel.querySelector('.state');
+      img.src=frame.image; img.hidden=false;
+      state.className='state '+(frame.delivered?'ok':'lost');
+      state.textContent=frame.delivered?'Observation delivered':'OUTAGE · no new observation';
+      panel.querySelector('.meta').textContent='Decision '+event.step+' · '+frame.action+' · stored position age '+(frame.age??'unavailable');
+      const mark=document.createElement('span');mark.className='tick'+(frame.delivered?'':' lost');panel.querySelector('.track').append(mark);
+    }
+    for(const [id,outcome] of Object.entries(event.outcomes)){
+      const state=panels[id].querySelector('.state');
+      state.className='state '+(outcome==='Hit'?'ok':'lost');state.textContent='Outcome · '+outcome;
+    }
+  }
+  if(event.type==='end') status.textContent='Finished · Grouped PER: '+event.outcomes.grouped+' · Standard PER: '+event.outcomes.per;
+}
+form.onsubmit=async event=>{
+  event.preventDefault();button.disabled=true;status.textContent='Starting ViZDoom…';
+  for(const panel of Object.values(panels)){
+    panel.querySelector('img').hidden=true;
+    for(const selector of ['.state','.meta','.track']) panel.querySelector(selector).replaceChildren();
+  }
+  try{
+    const response=await fetch('api/run?'+new URLSearchParams(new FormData(form)));
+    if(response.status===503) throw Error('Another episode is running. Please retry in a few seconds.');
+    if(!response.ok) throw Error('HTTP '+response.status);
+    const reader=response.body.getReader(), decoder=new TextDecoder();
+    let pending='',ended=false;
+    for(;;){
+      const {value,done}=await reader.read();
+      if(done) break;
+      pending+=decoder.decode(value,{stream:true});
+      const lines=pending.split('\n'); pending=lines.pop();
+      for(const line of lines){const data=JSON.parse(line);update(data);ended||=data.type==='end';}
+    }
+    if(!ended) throw Error('Episode stream closed early.');
+  }catch(error){status.textContent='Run failed · '+error.message;}
+  finally{button.disabled=false;}
+};
+</script></html>
