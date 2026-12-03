@@ -1,7 +1,8 @@
-"""Run two archived policies in native ViZDoom and stream observer frames locally."""
+"""Compare archived policies and observation channels in native ViZDoom."""
 import argparse
 import base64
 from contextlib import ExitStack
+from dataclasses import dataclass
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
@@ -27,6 +28,65 @@ ACTIONS = ("Wait", "Turn left", "Turn right", "Fire")
 METHODS = ("grouped", "per")
 CONDITIONS = ("clean", "indep25", "burst25_L4", "burst25_L8")
 ENGINE_LOCK = Lock()
+
+
+@dataclass(frozen=True)
+class Channel:
+    condition: str
+    loss: int = 25
+    length: int = 8
+    start: int = 4
+
+    def create(self):
+        from env import make_outage
+        from env.outage import BurstOutage, IndependentOutage
+
+        if self.condition == "independent":
+            return IndependentOutage(p=self.loss / 100)
+        if self.condition == "burst":
+            return BurstOutage(p=self.loss / 100, L=self.length)
+        if self.condition == "scheduled":
+            return ScheduledOutage(self.start, self.length)
+        return make_outage(self.condition)
+
+
+class ScheduledOutage:
+    """Withhold a specific interval of decisions, counted from one."""
+
+    def __init__(self, start, length):
+        self.start = start
+        self.end = start + length
+
+    def reset(self, rng):
+        self.decision = 1
+        return True
+
+    def step(self):
+        self.decision += 1
+        return not self.start <= self.decision < self.end
+
+
+def parse_run(query):
+    def value(key, default):
+        return query.get(key, [default])[0]
+
+    series = value("series", "leon")
+    condition = value("condition", "burst25_L8")
+    seed = int(value("seed", "9000001"))
+    reference = value("reference", "0")
+    if series not in SERIES or not 0 <= seed <= 2**31 - 1 or reference not in ("0", "1"):
+        raise ValueError("Invalid policy series, seed or reference setting.")
+    if condition not in (*CONDITIONS, "independent", "burst", "scheduled"):
+        raise ValueError("Unknown observation channel.")
+    loss = int(value("loss", "25")) if condition in ("independent", "burst") else 25
+    length = int(value("length", "8")) if condition in ("burst", "scheduled") else 8
+    start = int(value("start", "4")) if condition == "scheduled" else 4
+    if not 0 <= loss <= 50 or not 1 <= length <= 24:
+        raise ValueError("Loss must be 0–50% and outage length 1–24 decisions.")
+    if condition == "scheduled" and (start < 2 or start + length > 76):
+        raise ValueError("The scheduled gap must fit within decisions 2–75.")
+    clean = condition == "clean" or (condition in ("independent", "burst") and loss == 0)
+    return series, Channel(condition, loss, length, start), seed, reference == "1" and not clean
 
 
 def checkpoint_pair(series, engine):
@@ -60,41 +120,48 @@ def observer_frame(env):
     if pixels.shape[0] == 3:
         pixels = pixels.transpose(1, 2, 0)
     buffer = BytesIO()
-    Image.fromarray(pixels).save(buffer, format="JPEG", quality=78)
+    image = Image.fromarray(pixels)
+    image.thumbnail((400, 300))
+    image.save(buffer, format="JPEG", quality=72)
     return "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
 
 
-def episode_pair(series, condition, seed, engine, emit):
-    from env import PredictPositionEnv, make_outage
+def episode_pair(series, channel, seed, reference, engine, emit):
+    from env import PredictPositionEnv
 
     label, train_seed, policies = checkpoint_pair(series, engine)
-    emit({"type": "start", "label": label, "trainSeed": train_seed, "seed": seed})
+    runs = {method: (method, channel) for method in METHODS}
+    if reference:
+        runs.update({f"{method}_clean": (method, Channel("clean")) for method in METHODS})
+    emit({"type": "start", "label": label, "trainSeed": train_seed, "seed": seed, "runs": list(runs)})
     with ExitStack() as stack:
         environments = {}
         observations = {}
         results = {}
-        for method in METHODS:
-            env = PredictPositionEnv(outage=make_outage(condition))
+        metrics = {}
+        for run, (_, treatment) in runs.items():
+            env = PredictPositionEnv(outage=treatment.create())
             stack.callback(env.close)
-            environments[method] = env
-            observations[method] = env.reset(seed=seed)
+            environments[run] = env
+            observations[run] = env.reset(seed=seed)
         for step in range(75):
             frames = {}
-            for method, env in environments.items():
-                if method in results:
+            for run, env in environments.items():
+                if run in results:
                     continue
-                action = policies[method](observations[method])
-                frames[method] = {"image": observer_frame(env), "delivered": bool(env.delivered),
-                                  "age": int(env.age) if env.initialized else None,
-                                  "action": ACTIONS[action]}
-                observations[method], _, done, info = env.step(action)
+                action = policies[runs[run][0]](observations[run])
+                frames[run] = {"image": observer_frame(env), "delivered": bool(env.delivered),
+                               "age": int(env.age) if env.initialized else None,
+                               "action": ACTIONS[action]}
+                observations[run], _, done, info = env.step(action)
                 if done:
-                    results[method] = "Hit" if info["hit"] else "Timeout" if info["timeout"] else "Miss"
+                    results[run] = "Hit" if info["hit"] else "Timeout" if info["timeout"] else "Miss"
+                    metrics[run] = {"decisions": info["t"], "missing": env.n_missing}
             emit({"type": "frame", "step": step + 1, "policies": frames, "outcomes": results})
-            if len(results) == len(METHODS):
+            if len(results) == len(runs):
                 break
             time.sleep(.095)
-    emit({"type": "end", "outcomes": results})
+    emit({"type": "end", "outcomes": results, "metrics": metrics})
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -117,15 +184,10 @@ class Handler(BaseHTTPRequestHandler):
         if target.path != "/api/run":
             self.send_error(404)
             return
-        query = parse_qs(target.query)
-        series = query.get("series", ["leon"])[0]
-        condition = query.get("condition", ["burst25_L8"])[0]
         try:
-            seed = int(query.get("seed", ["9000001"])[0])
-            if series not in SERIES or condition not in CONDITIONS or not 0 <= seed <= 2**31 - 1:
-                raise ValueError
+            series, channel, seed, reference = parse_run(parse_qs(target.query, max_num_fields=12))
         except ValueError:
-            self.send_error(400, "Invalid policy series, outage condition or seed")
+            self.send_error(400, "Invalid policy series, outage settings or seed")
             return
         def emit(event):
             self.wfile.write((json.dumps(event, ensure_ascii=True) + "\n").encode())
@@ -140,7 +202,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Accel-Buffering", "no")
             self.end_headers()
-            episode_pair(series, condition, seed, self.engine, emit)
+            episode_pair(series, channel, seed, reference, self.engine, emit)
         except (BrokenPipeError, ConnectionResetError, TimeoutError):
             return
         except Exception as error:

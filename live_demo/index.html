@@ -1,58 +1,241 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Live ViZDoom · Grouped replay</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live ViZDoom · Observation outages</title>
 <style>
-:root{color-scheme:dark;--bg:#101822;--ink:#f4f4ef;--muted:#aebdcd;--mint:#88e4c0;--coral:#ffab93;--edge:#375061}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",sans-serif}main{max-width:1180px;margin:auto;padding:38px 24px}h1{font-size:clamp(2rem,6vw,4.1rem);letter-spacing:-.05em;line-height:1.04;margin:0 0 12px}h2{font-size:1.3rem;margin:0 0 10px}p{margin:0 0 18px}.intro{max-width:780px;color:var(--muted)}form,.pair{display:grid;gap:16px}form{grid-template-columns:1.45fr 1.15fr 1fr auto;align-items:end;margin:25px 0 17px}label{display:grid;gap:5px;font-weight:600}select,input,button{width:100%;font:inherit;padding:9px 12px;border-radius:6px;border:1px solid var(--edge);background:#192735;color:var(--ink)}button{background:var(--mint);color:#08241c;font-weight:750;cursor:pointer}button:disabled{opacity:.55;cursor:progress}.pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.viewport{background:#1b2c3c;border:1px solid var(--edge);width:100%;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}.viewport img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.viewport img[hidden]{display:none}.viewport:has(img:not([hidden])) span{display:none}.state{margin:12px 0 4px;font-weight:700}.ok{color:var(--mint)}.lost{color:var(--coral)}.meta,#status,.caption{color:var(--muted)}.track{display:flex;gap:2px;min-height:12px;margin:12px 0}.tick{height:12px;width:5px;background:var(--mint)}.tick.lost{background:var(--coral)}.caption{border-top:1px solid var(--edge);padding-top:16px;margin-top:22px}a{color:var(--mint)}@media(max-width:700px){form{grid-template-columns:1fr 1fr}.pair{grid-template-columns:1fr}}
+:root{color-scheme:dark;--bg:#101822;--panel:#172634;--ink:#f4f4ef;--muted:#aebdcd;--mint:#88e4c0;--coral:#ffab93;--edge:#375061}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 20px 56px}
+a{color:var(--mint)}
+h1{font-size:clamp(2rem,6vw,4rem);line-height:1.04;letter-spacing:-.05em;margin:23px 0 12px}
+h2{font-size:1.15rem;margin:0 0 8px}
+p{margin:0 0 14px}
+.intro,.caption,.meta,.status,small{color:var(--muted)}
+.intro{max-width:760px}
+form{margin:24px 0 14px;padding:20px;border:1px solid var(--edge);border-radius:12px;background:var(--panel)}
+.fields,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+.fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+label{display:grid;align-content:start;gap:4px;font-weight:600}
+select,input,button{font:inherit;padding:8px 11px;border:1px solid var(--edge);border-radius:7px;background:var(--bg);color:var(--ink)}
+select,input[type=number]{width:100%;min-width:0}
+input[type=checkbox]{accent-color:var(--mint)}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:progress}
+.run{background:var(--mint);color:#08241c;font-weight:750}
+.controls,.presets{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.controls{margin-top:16px}
+.controls label{display:flex;align-items:center;gap:7px}
+.presets{margin-top:12px}
+.presets button{font-size:.87rem;padding:4px 8px}
+.card{border:1px solid var(--edge);border-radius:12px;background:var(--panel);padding:14px}
+.viewport{background:#101822;border:1px solid var(--edge);width:100%;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
+.viewport img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.state{margin:10px 0 3px;font-weight:700}
+.ok{color:var(--mint)}
+.lost{color:var(--coral)}
+.track{display:flex;gap:2px;min-height:12px;margin:9px 0 3px}
+.tick{height:12px;width:5px;background:var(--mint)}
+.tick.lost{background:var(--coral)}
+.caption{border-top:1px solid var(--edge);padding-top:14px;margin-top:18px}
+@media(max-width:720px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:470px){.pair{grid-template-columns:1fr}}
 </style>
-<main><h1>What happens when the view goes dark?</h1><p class="intro">Run Grouped PER and standard PER in the same live ViZDoom scenario. A simulated sensor dropout leaves the world moving while the policy works with an older target observation.</p>
-<form id="settings"><label>Trained policies<select name="series"><option value="leon">Leon · Kaggle</option><option value="local">Anastasiia · laptop</option></select></label><label>Observation channel<select name="condition"><option value="burst25_L8">L8 bursts · 25% loss</option><option value="burst25_L4">L4 bursts · 25% loss</option><option value="indep25">Independent · 25% loss</option><option value="clean">Clean observations</option></select></label><label>Scenario seed<input name="seed" type="number" min="0" max="2147483647" value="9000001" required></label><button>Run live episode</button></form>
-<p id="status" role="status">Ready</p>
-<div class="pair">
- <section id="grouped"><h2>Grouped PER</h2><div class="viewport"><span>Waiting for the engine</span><img hidden alt="ViZDoom observer view"></div><p class="state"></p><p class="meta"></p><div class="track" aria-label="Observation availability by decision"></div></section><section id="per"><h2>Standard PER</h2><div class="viewport"><span>Waiting for the engine</span><img hidden alt="ViZDoom observer view"></div><p class="state"></p><p class="meta"></p><div class="track" aria-label="Observation availability by decision"></div></section>
-</div><p class="caption">The panels show the observer view. The policies receive a feature vector. Coral marks decisions with no new observation. Both policies begin with the same scenario seed and share the observation sequence while both are active.</p>
-<p><a href="https://yankeezee.github.io/RL_project_17/">Study results and replay simulator</a></p></main>
+</head>
+<body>
+<main>
+<a href="https://yankeezee.github.io/RL_project_17/#vizdoom">Back to the study</a>
+<h1>What changes when observations drop out?</h1>
+<p class="intro">Run Grouped PER and standard PER on the same ViZDoom seed. Add a clean reference to see whether either frozen policy makes a different decision when a target observation is withheld.</p>
+<form id="settings">
+  <div class="fields">
+    <label>Trained policies
+      <select name="series"><option value="leon">Leon · Kaggle</option><option value="local">Anastasiia · laptop</option></select>
+    </label>
+    <label>Observation channel
+      <select name="condition" id="condition">
+        <option value="burst">Random bursts</option>
+        <option value="independent">Independent loss</option>
+        <option value="scheduled">Scheduled blackout</option>
+        <option value="clean">Clean</option>
+      </select>
+    </label>
+    <label>Scenario seed
+      <input name="seed" type="number" min="0" max="2147483647" value="9000001" required>
+    </label>
+    <label id="loss-field">Target loss (%)
+      <input name="loss" type="number" min="0" max="50" value="25" required>
+    </label>
+    <label id="length-field"><span id="length-label">Mean burst length (decisions)</span>
+      <input name="length" type="number" min="1" max="24" value="8" required>
+    </label>
+    <label id="start-field" hidden>First lost decision
+      <input name="start" type="number" min="2" max="75" value="4" disabled required>
+    </label>
+  </div>
+  <div class="presets" aria-label="Example channels">
+    <button type="button" data-preset="L4">25% · L4</button>
+    <button type="button" data-preset="L8">25% · L8</button>
+    <button type="button" data-preset="early">Blackout · decisions 4–11</button>
+  </div>
+  <div class="controls">
+    <button class="run" type="submit">Run simulation</button>
+    <label><input name="reference" type="checkbox" value="1" checked> Compare with clean</label>
+  </div>
+</form>
+<p class="status" id="status" role="status">Ready</p>
+<div class="pair" id="panels"></div>
+<template id="panel-template">
+  <section class="card">
+    <h2></h2>
+    <div class="viewport"><span>Waiting for the engine</span><img hidden alt="ViZDoom observer view"></div>
+    <p class="state"></p><p class="meta"></p><p class="effect" hidden></p>
+    <div class="track" aria-label="Observation availability by decision"></div>
+  </section>
+</template>
+<p class="caption">The video is the observer view. Policies receive a feature vector. Coral marks decisions with no new observation. Random loss rates are targets, so the realized share can differ in a short episode. A single example illustrates behavior, while the study evaluation estimates performance.</p>
+</main>
 <script>
-const form=document.querySelector('form'), button=form.querySelector('button'), status=document.querySelector('#status');
-const panels=Object.fromEntries(['grouped','per'].map(id=>[id,document.getElementById(id)]));
-function update(event){
-  if(event.type==='error') throw Error(event.message);
-  if(event.type==='start') status.textContent=event.label+' · training seed '+event.trainSeed+' · scenario seed '+event.seed;
-  if(event.type==='frame'){
-    for(const [id,frame] of Object.entries(event.policies)){
-      const panel=panels[id], img=panel.querySelector('img'), state=panel.querySelector('.state');
-      img.src=frame.image; img.hidden=false;
-      state.className='state '+(frame.delivered?'ok':'lost');
-      state.textContent=frame.delivered?'Observation delivered':'OUTAGE · no new observation';
-      panel.querySelector('.meta').textContent='Decision '+event.step+' · '+frame.action+' · stored position age '+(frame.age??'unavailable');
-      const mark=document.createElement('span');mark.className='tick'+(frame.delivered?'':' lost');panel.querySelector('.track').append(mark);
-    }
-    for(const [id,outcome] of Object.entries(event.outcomes)){
-      const state=panels[id].querySelector('.state');
-      state.className='state '+(outcome==='Hit'?'ok':'lost');state.textContent='Outcome · '+outcome;
-    }
-  }
-  if(event.type==='end') status.textContent='Finished · Grouped PER: '+event.outcomes.grouped+' · Standard PER: '+event.outcomes.per;
+const form = document.getElementById('settings');
+const button = form.querySelector('button[type=submit]');
+const status = document.getElementById('status');
+const panelHost = document.getElementById('panels');
+const template = document.getElementById('panel-template');
+const labels = {grouped:'Grouped PER', per:'Standard PER'};
+const panels = {};
+const firstDifference = {};
+
+function showField(name, visible) {
+  document.getElementById(name+'-field').hidden = !visible;
+  form.elements[name].disabled = !visible;
 }
-form.onsubmit=async event=>{
-  event.preventDefault();button.disabled=true;status.textContent='Starting ViZDoom…';
-  for(const panel of Object.values(panels)){
-    panel.querySelector('img').hidden=true;
-    for(const selector of ['.state','.meta','.track']) panel.querySelector(selector).replaceChildren();
+
+function updateFields() {
+  const channel = form.elements.condition.value;
+  showField('loss', channel === 'burst' || channel === 'independent');
+  showField('length', channel === 'burst' || channel === 'scheduled');
+  showField('start', channel === 'scheduled');
+  document.getElementById('length-label').textContent = channel === 'scheduled'
+    ? 'Blackout length (decisions)' : 'Mean burst length (decisions)';
+  form.elements.reference.disabled = channel === 'clean' ||
+    ((channel === 'burst' || channel === 'independent') && Number(form.elements.loss.value) === 0);
+}
+
+form.elements.condition.addEventListener('change', updateFields);
+form.elements.loss.addEventListener('input', updateFields);
+form.querySelectorAll('[data-preset]').forEach(preset => {
+  preset.addEventListener('click', () => {
+    const value = preset.dataset.preset;
+    const early = value === 'early';
+    form.elements.condition.value = early ? 'scheduled' : 'burst';
+    form.elements.loss.value = 25;
+    form.elements.length.value = value === 'L4' ? 4 : 8;
+    form.elements.start.value = 4;
+    updateFields();
+  });
+});
+
+function resetPanels(runs, channel) {
+  panelHost.replaceChildren();
+  for (const key of Object.keys(panels)) delete panels[key];
+  for (const key of Object.keys(firstDifference)) delete firstDifference[key];
+  for (const key of runs) {
+    const [method, reference] = key.split('_');
+    const card = template.content.firstElementChild.cloneNode(true);
+    card.querySelector('h2').textContent = labels[method]+' · '+(reference || channel === 'clean' ? 'clean' : 'selected channel');
+    panelHost.append(card);
+    panels[key] = card;
   }
-  try{
-    const response=await fetch('api/run?'+new URLSearchParams(new FormData(form)));
-    if(response.status===503) throw Error('Another episode is running. Please retry in a few seconds.');
-    if(!response.ok) throw Error('HTTP '+response.status);
-    const reader=response.body.getReader(), decoder=new TextDecoder();
-    let pending='',ended=false;
-    for(;;){
-      const {value,done}=await reader.read();
-      if(done) break;
-      pending+=decoder.decode(value,{stream:true});
-      const lines=pending.split('\n'); pending=lines.pop();
-      for(const line of lines){const data=JSON.parse(line);update(data);ended||=data.type==='end';}
+}
+
+function update(event, channel) {
+  if (event.type === 'error') throw Error(event.message);
+  if (event.type === 'start') {
+    resetPanels(event.runs, channel);
+    status.textContent = event.label+' · training seed '+event.trainSeed+' · scenario seed '+event.seed;
+  }
+  if (event.type === 'frame') {
+    for (const [id, frame] of Object.entries(event.policies)) {
+      const panel = panels[id], img = panel.querySelector('img'), state = panel.querySelector('.state');
+      img.src = frame.image;
+      img.hidden = false;
+      panel.querySelector('.viewport span').hidden = true;
+      state.className = 'state '+(frame.delivered?'ok':'lost');
+      state.textContent = frame.delivered?'Observation delivered':'OUTAGE · no new observation';
+      panel.querySelector('.meta').textContent = 'Decision '+event.step+' · '+frame.action+' · target position age '+(frame.age??'unavailable');
+      const mark = document.createElement('span');
+      mark.className = 'tick'+(frame.delivered?'':' lost');
+      mark.title = 'Decision '+event.step+' · '+(frame.delivered?'delivered':'missing');
+      panel.querySelector('.track').append(mark);
     }
-    if(!ended) throw Error('Episode stream closed early.');
-  }catch(error){status.textContent='Run failed · '+error.message;}
-  finally{button.disabled=false;}
-};
-</script></html>
+    for (const method of Object.keys(labels)) {
+      const frame = event.policies[method], clean = event.policies[method+'_clean'];
+      if (frame && clean && frame.action !== clean.action && !firstDifference[method]) {
+        firstDifference[method] = 'First action difference at decision '+event.step+
+          ' · '+frame.action+' vs '+clean.action+' with clean observations.';
+      }
+    }
+    for (const [id, outcome] of Object.entries(event.outcomes)) {
+      const state = panels[id].querySelector('.state');
+      state.className = 'state '+(outcome==='Hit'?'ok':'lost');
+      state.textContent = 'Outcome · '+outcome;
+    }
+  }
+  if (event.type === 'end') {
+    for (const [id, metrics] of Object.entries(event.metrics)) {
+      const missing = (100*metrics.missing/metrics.decisions).toFixed(1);
+      panels[id].querySelector('.meta').textContent =
+        metrics.missing+'/'+metrics.decisions+' missing observations ('+missing+'%)';
+    }
+    for (const method of Object.keys(labels)) {
+      if (!panels[method+'_clean']) continue;
+      const effect = panels[method].querySelector('.effect');
+      effect.textContent = firstDifference[method] || 'Same actions while both runs were active.';
+      effect.hidden = false;
+    }
+    status.textContent = 'Simulation complete.';
+  }
+}
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const channel = form.elements.condition.value;
+  if (channel === 'scheduled' && Number(form.elements.start.value)+Number(form.elements.length.value)>76) {
+    status.textContent = 'The scheduled blackout must end by decision 75.';
+    return;
+  }
+  button.disabled = true;
+  status.textContent = 'Starting ViZDoom…';
+  panelHost.replaceChildren();
+  try {
+    const response = await fetch('api/run?'+new URLSearchParams(new FormData(form)));
+    if (response.status === 503) throw Error('Another episode is running. Please retry in a few seconds.');
+    if (!response.ok) throw Error('HTTP '+response.status);
+    const reader = response.body.getReader(), decoder = new TextDecoder();
+    let pending = '', ended = false;
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      pending += decoder.decode(value,{stream:true});
+      const lines = pending.split('\n');
+      pending = lines.pop();
+      for (const line of lines) {
+        const data = JSON.parse(line);
+        update(data, channel);
+        ended ||= data.type === 'end';
+      }
+    }
+    if (!ended) throw Error('Episode stream closed early.');
+  } catch (error) {
+    status.textContent = 'Run failed · '+error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+updateFields();
+</script>
+</body>
+</html>
