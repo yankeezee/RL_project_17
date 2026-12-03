@@ -17,6 +17,7 @@ p{margin:0 0 14px}
 .intro,.caption,.meta,.status,small{color:var(--muted)}
 .intro{max-width:760px}
 form{margin:24px 0 14px;padding:20px;border:1px solid var(--edge);border-radius:12px;background:var(--panel)}
+fieldset{min-width:0;margin:0;padding:0;border:0}
 .fields,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
 .fields{grid-template-columns:repeat(3,minmax(0,1fr))}
 label{display:grid;align-content:start;gap:4px;font-weight:600}
@@ -28,7 +29,8 @@ button:disabled{opacity:.55;cursor:progress}
 .run{background:var(--mint);color:#08241c;font-weight:750}
 .controls,.presets{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
 .controls{margin-top:16px}
-.controls label{display:flex;align-items:center;gap:7px}
+.controls + .meta{margin:8px 0 0}
+.reference{display:flex;align-items:center;gap:7px;margin-top:12px}
 .presets{margin-top:12px}
 .presets button{font-size:.87rem;padding:4px 8px}
 .card{border:1px solid var(--edge);border-radius:12px;background:var(--panel);padding:14px}
@@ -51,6 +53,7 @@ button:disabled{opacity:.55;cursor:progress}
 <h1>What changes when observations drop out?</h1>
 <p class="intro">Run Grouped PER and standard PER on the same ViZDoom seed. Add a clean reference to see whether either frozen policy makes a different decision when a target observation is withheld.</p>
 <form id="settings">
+  <fieldset id="run-settings">
   <div class="fields">
     <label>Trained policies
       <select name="series"><option value="leon">Leon · Kaggle</option><option value="local">Anastasiia · laptop</option></select>
@@ -63,8 +66,14 @@ button:disabled{opacity:.55;cursor:progress}
         <option value="clean">Clean</option>
       </select>
     </label>
-    <label>Scenario seed
+    <label>Starting scenario seed
       <input name="seed" type="number" min="0" max="2147483647" value="9000001" required>
+    </label>
+    <label>Rounds
+      <select name="rounds"><option>1</option><option>3</option><option>5</option><option>10</option></select>
+    </label>
+    <label>Playback speed
+      <select name="speed"><option value="1">Normal</option><option value="0.5">Half speed</option></select>
     </label>
     <label id="loss-field">Target loss (%)
       <input name="loss" type="number" min="0" max="50" value="25" required>
@@ -81,12 +90,16 @@ button:disabled{opacity:.55;cursor:progress}
     <button type="button" data-preset="L8">25% · L8</button>
     <button type="button" data-preset="early">Blackout · decisions 4–11</button>
   </div>
+  <label class="reference"><input name="reference" type="checkbox" value="1" checked> Compare with clean</label>
+  </fieldset>
   <div class="controls">
     <button class="run" type="submit">Run simulation</button>
-    <label><input name="reference" type="checkbox" value="1" checked> Compare with clean</label>
+    <button id="stop" type="button" hidden>Stop</button>
   </div>
+  <p class="meta">Each round uses the next scenario seed and gives each policy one shot.</p>
 </form>
 <p class="status" id="status" role="status">Ready</p>
+<p id="score" aria-live="polite" hidden></p>
 <div class="pair" id="panels"></div>
 <template id="panel-template">
   <section class="card">
@@ -96,17 +109,21 @@ button:disabled{opacity:.55;cursor:progress}
     <div class="track" aria-label="Observation availability by decision"></div>
   </section>
 </template>
-<p class="caption">The video is the observer view. Policies receive a feature vector. Coral marks decisions with no new observation. Random loss rates are targets, so the realized share can differ in a short episode. A single example illustrates behavior, while the study evaluation estimates performance.</p>
+<p class="caption">The video is the observer view. Policies receive a feature vector. Coral marks decisions with no new observation. Random loss rates are targets, so the realized share can differ in a short episode. The session scores describe only the seeds played here.</p>
 </main>
 <script>
 const form = document.getElementById('settings');
 const button = form.querySelector('button[type=submit]');
+const settings = document.getElementById('run-settings');
+const stopButton = document.getElementById('stop');
 const status = document.getElementById('status');
+const score = document.getElementById('score');
 const panelHost = document.getElementById('panels');
 const template = document.getElementById('panel-template');
 const labels = {grouped:'Grouped PER', per:'Standard PER'};
 const panels = {};
 const firstDifference = {};
+let activeRun = null;
 
 function showField(name, visible) {
   document.getElementById(name+'-field').hidden = !visible;
@@ -151,11 +168,11 @@ function resetPanels(runs, channel) {
   }
 }
 
-function update(event, channel) {
+function update(event, channel, roundLabel) {
   if (event.type === 'error') throw Error(event.message);
   if (event.type === 'start') {
     resetPanels(event.runs, channel);
-    status.textContent = event.label+' · training seed '+event.trainSeed+' · scenario seed '+event.seed;
+    status.textContent = roundLabel+' · '+event.label+' · training seed '+event.trainSeed+' · scenario seed '+event.seed;
   }
   if (event.type === 'frame') {
     for (const [id, frame] of Object.entries(event.policies)) {
@@ -196,43 +213,114 @@ function update(event, channel) {
       effect.textContent = firstDifference[method] || 'Same actions while both runs were active.';
       effect.hidden = false;
     }
-    status.textContent = 'Simulation complete.';
+    status.textContent = roundLabel+' complete.';
   }
 }
 
+function pause(ms, signal) {
+  signal.throwIfAborted();
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    function onAbort() {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }
+    signal.addEventListener('abort', onAbort, {once:true});
+  });
+}
+
+async function playRound(params, channel, slow, roundLabel, signal) {
+  const response = await fetch('api/run?'+params, {signal});
+  if (response.status === 503) throw Error('Another episode is running. Please retry in a few seconds.');
+  if (!response.ok) throw Error('HTTP '+response.status);
+  const reader = response.body.getReader(), decoder = new TextDecoder();
+  let pending = '', outcomes;
+  for (;;) {
+    const {value, done} = await reader.read();
+    if (done) break;
+    pending += decoder.decode(value,{stream:true});
+    const lines = pending.split('\n');
+    pending = lines.pop();
+    for (const line of lines) {
+      signal.throwIfAborted();
+      const event = JSON.parse(line);
+      update(event, channel, roundLabel);
+      if (event.type === 'frame' && slow) await pause(190, signal);
+      if (event.type === 'end') outcomes = event.outcomes;
+    }
+  }
+  if (!outcomes) throw Error('Episode stream closed early.');
+  return outcomes;
+}
+
+function showScore(totals, completed) {
+  score.textContent = 'Hits after '+completed+' '+(completed === 1 ? 'round' : 'rounds')+' · '+
+    Object.entries(totals).map(([key, hits]) => {
+      const [method, reference] = key.split('_');
+      return labels[method]+(reference?' (clean)':'')+' '+hits+'/'+completed;
+    }).join(' · ');
+  score.hidden = false;
+}
+
+stopButton.addEventListener('click', () => activeRun?.abort());
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
-  const channel = form.elements.condition.value;
-  if (channel === 'scheduled' && Number(form.elements.start.value)+Number(form.elements.length.value)>76) {
+  if (activeRun) return;
+  const params = new URLSearchParams(new FormData(form));
+  const channel = params.get('condition');
+  const rounds = Number(params.get('rounds')), startSeed = Number(params.get('seed'));
+  const slow = params.get('speed') === '0.5';
+  if (channel === 'scheduled' && Number(params.get('start'))+Number(params.get('length'))>76) {
     status.textContent = 'The scheduled blackout must end by decision 75.';
     return;
   }
+  if (startSeed+rounds-1 > 2147483647) {
+    status.textContent = 'Choose a lower starting seed to fit all the rounds.';
+    return;
+  }
+  params.delete('rounds');
+  params.delete('speed');
+  activeRun = new AbortController();
+  const {signal} = activeRun;
+  const totals = {};
+  let completed = 0;
+  settings.disabled = true;
   button.disabled = true;
-  status.textContent = 'Starting ViZDoom…';
+  stopButton.hidden = false;
+  score.hidden = true;
   panelHost.replaceChildren();
   try {
-    const response = await fetch('api/run?'+new URLSearchParams(new FormData(form)));
-    if (response.status === 503) throw Error('Another episode is running. Please retry in a few seconds.');
-    if (!response.ok) throw Error('HTTP '+response.status);
-    const reader = response.body.getReader(), decoder = new TextDecoder();
-    let pending = '', ended = false;
-    for (;;) {
-      const {value, done} = await reader.read();
-      if (done) break;
-      pending += decoder.decode(value,{stream:true});
-      const lines = pending.split('\n');
-      pending = lines.pop();
-      for (const line of lines) {
-        const data = JSON.parse(line);
-        update(data, channel);
-        ended ||= data.type === 'end';
+    for (let round = 0; round < rounds; round++) {
+      signal.throwIfAborted();
+      const roundLabel = 'Round '+(round+1)+' of '+rounds;
+      params.set('seed', String(startSeed+round));
+      status.textContent = roundLabel+' · starting ViZDoom…';
+      const outcomes = await playRound(params, channel, slow, roundLabel, signal);
+      for (const key of Object.keys(labels)) {
+        totals[key] = (totals[key]??0)+Number(outcomes[key] === 'Hit');
+        const reference = key+'_clean';
+        if (reference in outcomes) {
+          totals[reference] = (totals[reference]??0)+Number(outcomes[reference] === 'Hit');
+        }
       }
+      completed++;
+      showScore(totals, completed);
+      if (completed < rounds) await pause(1400, signal);
     }
-    if (!ended) throw Error('Episode stream closed early.');
+    status.textContent = 'Session complete · '+completed+'/'+rounds+' rounds.';
   } catch (error) {
-    status.textContent = 'Run failed · '+error.message;
+    status.textContent = signal.aborted
+      ? 'Stopped · '+completed+'/'+rounds+' rounds completed.'
+      : 'Run failed in round '+(completed+1)+' · '+error.message;
   } finally {
+    activeRun = null;
+    settings.disabled = false;
     button.disabled = false;
+    stopButton.hidden = true;
   }
 });
 updateFields();
