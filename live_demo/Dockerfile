@@ -12,4 +12,6 @@ COPY results/final/heldout/eval_heldout.csv.manifest.json results/final/heldout/
 COPY results/final/checkpoints/ddqn_grouped_burst25_L4_seed0.pt results/final/checkpoints/ddqn_per_burst25_L4_seed0.pt results/final/checkpoints/
 COPY live_demo/index.html live_demo/server.py live_demo/
 USER 65534:65534
-CMD ["python", "live_demo/server.py", "--host", "0.0.0.0"]
+WORKDIR /tmp
+ENV HOME=/tmp
+CMD ["python", "/app/live_demo/server.py", "--host", "0.0.0.0"]
