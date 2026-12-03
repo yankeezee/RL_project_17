@@ -121,9 +121,9 @@ def observer_frame(env):
         pixels = pixels.transpose(1, 2, 0)
     buffer = BytesIO()
     image = Image.fromarray(pixels)
-    image.thumbnail((400, 300))
-    image.save(buffer, format="JPEG", quality=72)
-    return "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
+    image.thumbnail((320, 240))
+    image.save(buffer, format="WEBP", quality=60, method=2)
+    return "data:image/webp;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
 
 
 def episode_pair(series, channel, seed, reference, engine, emit):
