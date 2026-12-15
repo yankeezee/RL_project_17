@@ -1,0 +1,21 @@
+<section id="pipeline" class="alt">
+<p class="eyebrow">Running it</p>
+<h2>24 runs on Kaggle, one held-out evaluation</h2>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:28px">
+<div class="card rise" style="--i:0"><p class="num-mid" style="color:#14213D">24</p><p class="label">runs, 4 in parallel per session</p></div>
+<div class="card rise" style="--i:1"><p class="num-mid" style="color:#14213D">27 min</p><p class="label">per 300k-decision run on CPU</p></div>
+<div class="card rise" style="--i:2"><p class="num-mid" style="color:#14213D">73,751</p><p class="label">updates per run, every one logged</p></div>
+<div class="card rise" style="--i:3"><p class="num-mid" style="color:#14213D">10,000</p><p class="label">test episodes, run once</p></div>
+</div>
+<div class="cols rise" style="--i:4; margin-top:56px">
+<div>
+<h3>Checked before analysis</h3>
+<p class="small" style="font-size:28px">Every checkpoint hash matches its training config. Every run is complete, on the same code version, with the same learner.</p>
+</div>
+<div>
+<h3>Held-out seeds used once</h3>
+<p class="small" style="font-size:28px">Training, tuning, learning-curve and test seeds come from separate ranges. The test seeds were opened only for the final evaluation.</p>
+</div>
+</div>
+<aside>A quick word on how we ran it. The 24 runs ran on Kaggle, four samplers in parallel per session, about 27 minutes per run. We kept the full replay log, one line for each of the 73,751 updates, because the allocation measurement adds up every draw. Before any analysis we checked every checkpoint against its config. And the held-out test seeds were used exactly once, in a single evaluation of 10,000 episodes.</aside>
+</section>

@@ -1,0 +1,16 @@
+<section id="demo" class="alt">
+<p class="eyebrow">Demo · same held-out episode, L8 bursts</p>
+<h2>Same burst, opposite outcomes</h2>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:48px">
+<div>
+<img src="/_blob/f315f943ffea136e3d2b46f4a9b93b01" alt="Seed 9000087: both agents lose images at steps 2 to 6. PER fires blind at step 3 and misses. Grouped fires at step 6, its rocket leaves at step 8 after the images return, and it hits." style="width:808px; height:454px; object-fit:contain; border-radius:12px">
+<p class="small" style="margin-top:16px">Seed 9000087. PER fires blind and misses. Grouped fires as the images return and hits.</p>
+</div>
+<div>
+<img src="/_blob/fe8fd2eee0301ee1b2e8939e04a97e1d" alt="Seed 9000099: both agents lose images at steps 2 to 12. PER fires blind at step 2 and hits. Grouped waits until the images return, fires at step 13 and misses." style="width:808px; height:454px; object-fit:contain; border-radius:12px">
+<p class="small" style="margin-top:16px">Seed 9000099. PER fires blind and hits. Grouped waits, fires late and misses.</p>
+</div>
+</div>
+<p class="small" style="margin-top:24px">Chosen examples, not results. In 77 of 100 L8 test episodes the burst comes after the shot. Both shots are affected in only 5 episodes: PER hits in 3, grouped in 1.</p>
+<aside>To make this concrete, two held-out episodes with L8 bursts. Both agents were trained with L4 bursts, training seed 0. The red banner means the agent received no image, and the strip below shows the whole episode with the moment FIRE is pressed and the moment the rocket leaves. On the left, PER fires blind and misses, while grouped fires just as vision comes back and hits. On the right, the same situation ends the other way. We show both on purpose. In most test episodes the agents fire before any burst, so outages are rarer at decision time than the 25 % suggests.</aside>
+</section>

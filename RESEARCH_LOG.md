@@ -342,3 +342,88 @@ in its training config. `collect_final.py` now copies them as well, with the
 same check. A rerun reproduced every other file in `results/final/`
 byte-for-byte. The replay logs and frozen buffers (about 0.6 GB) stay out of git.
 
+Main results table and paired-difference plot (2 December 2026), as the team
+asked: `results/final/report/main_results_table.{md,csv}` gives the held-out hit
+rate per method × test condition for both training regimes (mean of 3 seeds with
+the seed min-max, plus the random agent). `results/final/report/paired_differences_ci.png`
+shows all 32 planned hit-rate comparisons with their 95 % nested paired bootstrap
+CI and the seed-level differences, with the primary comparison marked. Both are
+built by `make_report_figures.py`; the values equal `comparisons.csv` and the
+`paired_stats.py` reports.
+
+Paired-difference plot redesigned (2 December 2026): one figure per training
+regime (`paired_differences_ci.png` for L4-burst training,
+`paired_differences_ci_clean.png` for clean training). Each figure groups the rows
+by method pair and shows the mean, the CI and the seed-level differences, with
+the values written next to each row and the primary comparison highlighted.
+Same numbers as before.
+
+L8 demo preparation (2 December 2026), as the team asked: `watch.py` has a new
+`--checkpoint` option (greedy play of a trained `.pt`, same policy code as
+`evaluate.py`) and `--no-window`. The guide is `results/final/demo/README.md`:
+the grouped and PER agents trained with L4 bursts, training seed 0, on held-out
+L8 seeds where both agents lose at least 20 % of their frames. Suggested seeds:
+9000087 (grouped hits, PER misses), 9000072 (the opposite) and 9000016 (both
+hit). `watch.py` reproduced the outcome, return, length and lost-frame share of
+these 6 episodes exactly as in `eval_heldout.csv`. The guide asks for a balanced
+demo. With training seed 0 on L8, grouped hit and PER did not in 18 episodes,
+and the reverse happened in 13; among the heavy-loss episodes PER hits more
+often (9 vs 4).
+
+L8 demo videos (2 December 2026): `results/final/demo/make_demo_gif.py` made
+three side-by-side GIFs (grouped vs PER, trained with L4 bursts, training seed 0,
+held-out L8 seeds 9000087, 9000072 and 9000016). The frames come from ViZDoom's
+screen buffer, one per decision at the native resolution, with no window, and
+a banner marks lost observations. The outcome, return, length and lost-frame
+share of all 6 episodes were checked against `eval_heldout.csv`. The guide keeps
+the balance rule: 9000087 (grouped hits) is shown with 9000072 (PER hits).
+
+Correction to the L8 demo (2 December 2026). Leon noticed that the agents
+seemed to fire before losing vision. That was true: the first seed choice (at
+least 20 % lost images over the episode) also kept episodes where the bursts
+come after the shot. The agent has one rocket, which leaves about 2 decisions
+after FIRE is pressed. New criterion: at least one lost image among the 4
+observations in the agent's history when it first presses FIRE. We replayed
+all 100 held-out L8 seeds for both agents (training seed 0); the outcomes are
+identical to `eval_heldout.csv`. Neither shot is affected in 77 episodes; only
+grouped's in 15; only PER's in 3; both in 5. In those 5, PER hits 3 times
+(9000093, 9000099, 9000035), grouped once (9000087), and both miss once
+(9000079). The new GIFs are 9000087 (grouped hits) and 9000099 (PER hits),
+which share the same situation, a burst at the start of the episode. They add a
+timeline of lost images, the FIRE press and the rocket launch. The GIFs for
+9000072 and 9000016 were removed: their bursts came after the shot.
+
+Final presentation (2 December 2026): a 14-slide deck for the 12-minute talk,
+made as a claude.ai Slides artifact (https://claude.ai/artifact/CsdEeZFtjpBd2eXqn1UuB7,
+private until shared). It follows the proposal: question and hypothesis, task,
+samplers, design and pre-registered test, learner tuning, runs, then the
+results (allocation, primary test, full grid, main table, joint view and cost),
+the L8 demo with both episodes, and the conclusion and limits. Its speaker
+notes run about 9.5 minutes. The source files are copied in `docs/presentation/`.
+
+Joint figure redesigned (2 December 2026): Leon found the joint view hard to
+read. `joint_allocation_efficiency_hit.png` now has one row per method and three
+side-by-side measures (outage replay against the fair share, the mean training
+hit rate and the held-out hit rate on L8 bursts). Each row shows the mean as a
+big dot, every seed and the seed range, with the value written beside it and
+the reference lines labelled. Same numbers. Slide 12 of the presentation uses
+it.
+
+Presentation (2 December 2026): all animations removed at Leon's request. The
+elements no longer rise in on arrival, and there were no slide-to-slide
+transitions.
+
+Presentation (2 December 2026): the slide-4 sampler formulas are now
+LaTeX-style images (uniform, PER with its priority, mixture, grouped PER), drawn
+with matplotlib mathtext in the Computer Modern font by
+`docs/presentation/make_formulas.py`. The formulas are those of the proposal.
+
+Presentation script (2 December 2026): `docs/presentation/SCRIPT.md` gathers
+the speaker notes of the 14 slides into one file to read or print, with an
+estimated time per slide (1,371 words, about 9.5 minutes of speech).
+
+Demo GIFs for Google Slides (2 December 2026): Google Slides refuses images over
+25 megapixels, counting every frame of an animated GIF, and the 9000099 GIF was
+25.5 MP. `results/final/demo/shrink_for_google_slides.py` writes
+`*_gslides.gif` versions under 20 MP. The GIF header no longer has a semicolon.
+

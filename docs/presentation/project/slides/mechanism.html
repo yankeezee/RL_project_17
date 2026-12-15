@@ -1,0 +1,13 @@
+<section id="mechanism">
+<p class="eyebrow">Result 1 · the mechanism</p>
+<h2>PER oversamples outages by about 11 %</h2>
+<p class="lead" style="margin-bottom:48px; width:1600px">Outage transitions replayed ÷ their buffer share at each draw, after burst training. 1.00 is a fair share.</p>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:28px">
+<div class="card accent-orange rise" style="--i:0"><p class="tag" style="color:#B8461C">PER</p><p class="num" style="color:#14213D">1.11</p><p class="label">3 of 3 seeds: 1.107 to 1.120</p></div>
+<div class="card accent-blue rise" style="--i:1"><p class="tag">Mixture</p><p class="num" style="color:#14213D">1.06</p><p class="label">about half of PER’s excess</p></div>
+<div class="card accent-amber rise" style="--i:2"><p class="tag" style="color:#8A5D00">Grouped</p><p class="num" style="color:#14213D">1.00</p><p class="label">fair share, by design</p></div>
+<div class="card accent-grey rise" style="--i:3"><p class="tag" style="color:#4A5568">Uniform</p><p class="num" style="color:#14213D">1.00</p><p class="label">fair share</p></div>
+</div>
+<p class="small rise" style="--i:4; margin-top:44px; width:1600px">PER replays about 30 % outage transitions while the buffer holds about 27 %. The ratio is stable over the whole run, and the frozen final buffers give the same picture (PER 1.13 to 1.18). Real, but small.</p>
+<aside>First result: the mechanism. We measured how often each sampler replays outage transitions compared with their share of the buffer at the moment of each draw. PER gives them about 11 % more replay than their share, in all three seeds, and the ratio stays stable from the beginning to the end of training. The mixture sits halfway, as expected. Grouped and uniform are exactly at one. So the first condition of the hypothesis holds: PER does oversample outages. But the size matters: it is 30 % of replays instead of 27 %. That is a small shift.</aside>
+</section>

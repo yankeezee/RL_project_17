@@ -1,0 +1,22 @@
+<section id="learner">
+<p class="eyebrow">Before the main runs</p>
+<h2>The proposal learner barely learned, so we tuned it once for everyone</h2>
+<div class="cols-wide" style="grid-template-columns:5fr 6fr">
+<div style="display:flex; flex-direction:column; gap:24px">
+<p class="rise" style="--i:0">Common pilot at 100k decisions: hit rate 0.05 to 0.09, a random agent gets 0.06.</p>
+<p class="rise" style="--i:1">Every check had its decision rule written before it ran.</p>
+<p class="rise" style="--i:2">Final check: 12 learner settings, uniform and PER only, on training seeds the main runs never use, scored on pilot seeds.</p>
+</div>
+<div class="rise" style="--i:3">
+<table style="font-size:28px; color:#14213D; width:100%">
+<tr><th style="width:40%">learning rate</th><th style="text-align:center">copy 1,000</th><th style="text-align:center">copy 250</th><th style="text-align:center">copy 100</th></tr>
+<tr><td>1e-4 (proposal)</td><td style="text-align:center">0.085</td><td style="text-align:center">0.155</td><td style="text-align:center">0.133</td></tr>
+<tr style="background:#FCEBC0"><td>2.5e-4</td><td style="text-align:center">0.175</td><td style="text-align:center">0.233 chosen</td><td style="text-align:center">0.160</td></tr>
+<tr><td>5e-4</td><td style="text-align:center">0.168</td><td style="text-align:center">0.165</td><td style="text-align:center">0.172</td></tr>
+<tr><td>1e-3</td><td style="text-align:center">0.118</td><td style="text-align:center">0.105</td><td style="text-align:center">0.167</td></tr>
+</table>
+<p class="small" style="margin-top:20px">Mean pilot hit rate. Learning rate 2.5e-4 and a target copy every 250 updates, +0.15 over the proposal, the same for all four samplers. Budget kept at 300k.</p>
+</div>
+</div>
+<aside>The first pilot was a surprise: after 100,000 decisions, all samplers were at the level of a random agent. So before the main runs we had to fix the learner, and we did it carefully. Each check had its rule written down before it ran. The final check was a grid of 12 learner settings. We used only uniform and PER, so the choice cannot favour our method, and we used training seeds that the main runs never touch. The proposal setting was the worst of the twelve. We adopted learning rate 2.5e-4 with a target copy every 250 updates, for every sampler, and kept the 300,000-decision budget.</aside>
+</section>

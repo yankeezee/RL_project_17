@@ -1,0 +1,27 @@
+<section id="task" class="alt">
+<p class="eyebrow">The task</p>
+<h2>Hit a moving target with a single rocket</h2>
+<div class="cols-wide" style="grid-template-columns:1fr 1fr">
+<div>
+<img class="rise" src="/_blob/9906dadffdb9f1cbdfae97ada01d2a84" alt="ViZDoom predict_position scene: the player’s rocket launcher and a moving target in a corridor" style="width:800px; height:600px; object-fit:cover; border-radius:16px">
+</div>
+<div style="display:flex; flex-direction:column; gap:28px">
+<div class="rise" style="--i:1">
+<h3>ViZDoom predict_position</h3>
+<p class="small" style="font-size:28px">The player stands still, turns and fires one rocket at a moving target. Actions: no-op, left, right, fire, each held 4 tics. At most 75 decisions.</p>
+</div>
+<div class="rise" style="--i:2">
+<h3>What the agent sees</h3>
+<p class="small" style="font-size:28px">The last 4 steps of target position (from object labels), heading, last action, a delivered flag and the age of the last position.</p>
+</div>
+<div class="rise" style="--i:3">
+<h3>Injected outages</h3>
+<p class="small" style="font-size:28px">A two-state channel drops 25 % of observations, in bursts of mean length 4 (training) or 8 (test).</p>
+<div class="timeline" style="margin-top:16px">
+<div class="cell"></div><div class="cell"></div><div class="cell lost"></div><div class="cell lost"></div><div class="cell lost"></div><div class="cell lost"></div><div class="cell lost"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell lost"></div><div class="cell lost"></div><div class="cell"></div>
+</div>
+</div>
+</div>
+</div>
+<aside>We use the built-in ViZDoom scenario predict_position. The player cannot move, it can only turn and fire, and it has exactly one rocket, so timing and aim are everything. The agent does not see pixels. It gets a short history of target positions read from the game’s object labels, plus its heading, its last action and how old its last position is. Then we inject outages: a two-state Markov channel removes 25 % of observations in bursts. We train with bursts of mean length 4 and test also on longer bursts of length 8.</aside>
+</section>

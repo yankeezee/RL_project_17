@@ -1,0 +1,19 @@
+<section id="question">
+<p class="eyebrow">The question</p>
+<h2>When the target disappears, what should the agent replay?</h2>
+<p class="lead" style="width:1600px; margin-bottom:48px">Prioritized replay (PER) favours transitions with a large TD error. During an outage that error stays high because information is missing.</p>
+<div class="cols">
+<div class="card accent-blue rise" style="--i:1">
+<p class="tag">Hypothesis</p>
+<h3>PER spends too many updates on outage transitions</h3>
+<p>Keeping their buffer share, while still prioritizing inside each group, should improve the hit rate on held-out episodes.</p>
+</div>
+<div class="card accent-grey rise" style="--i:2">
+<p class="tag" style="color:#4A5568">The opposite is possible</p>
+<h3>Outage transitions may deserve extra replay</h3>
+<p>They hold rewards and recovery information. Then grouping would not help, and the hypothesis would be wrong.</p>
+</div>
+</div>
+<p class="small" style="margin-top:40px">Related work: PER (Schaul et al., 2016), UPER (2025) and ReaPER (2026) show that raw TD error can be an imperfect learning signal.</p>
+<aside>Prioritized experience replay picks the transitions with the largest TD error more often. That is usually good. But when observations are missing, the agent cannot predict well, so the TD error stays high for a reason it cannot learn. Our hypothesis has two parts. First, PER oversamples these outage transitions. Second, a sampler that keeps their natural share should do better on held-out episodes. We also kept the opposite outcome in mind from the start: outage moments can be useful, and then extra replay is fine. Recent work like UPER and ReaPER also questions raw TD error, and our study is a small, controlled test of one cheap rule.</aside>
+</section>

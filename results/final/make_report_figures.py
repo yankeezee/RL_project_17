@@ -172,30 +172,54 @@ fig.savefig(OUT / "learning_curves.png", dpi=170)
 plt.close(fig)
 
 # ---------------------------------------------------------------- figure 2: joint view (burst training)
+# One row per method, three measures side by side. Big dot = mean of the 3
+# training seeds, small dots = each seed, thin bar = seed range.
 regime = "burst25_L4"
-panels = [("Outage allocation ratio\n(replayed / buffer share)", lambda s, k: float(alloc[(s, regime, k)]["allocation_ratio"]), 1.0, "fair share = 1"),
-          ("Sample efficiency\n(mean training hit rate, 0-300k)", lambda s, k: next(e["mean_train_hit_rate_0_300k"] for e in eff if e["method"] == s and e["train_regime"] == regime and e["train_seed"] == k), None, None),
-          ("Held-out hit rate\n(tested on burst25_L8)", lambda s, k: heldout_hit(s, regime, k, "burst25_L8"), random_hit["burst25_L8"], "random agent")]
-fig, axes = plt.subplots(1, 3, figsize=(12, 4.2), layout="constrained")
-xpos = np.arange(len(SAMPLERS))
-for ax, (title, get, ref, ref_label) in zip(axes, panels):
+ROWS = ("uniform", "per", "mixture", "grouped")
+
+
+def eff_of(s, k):
+    return next(e["mean_train_hit_rate_0_300k"] for e in eff
+                if e["method"] == s and e["train_regime"] == regime and e["train_seed"] == k)
+
+
+panels = [
+    ("Outage replay vs. fair share", "outage transitions replayed ÷ their buffer share",
+     lambda s, k: float(alloc[(s, regime, k)]["allocation_ratio"]), (0.97, 1.16), 1.0, "fair share", "{:.2f}"),
+    ("Learning during training", "mean training hit rate over 0-300k decisions",
+     eff_of, (0.09, 0.175), None, None, "{:.3f}"),
+    ("Held-out hit rate", "tested on L8 bursts, 100 shared seeds",
+     lambda s, k: heldout_hit(s, regime, k, "burst25_L8"), (0.0, 0.30), random_hit["burst25_L8"],
+     "random agent", "{:.3f}"),
+]
+fig, axes = plt.subplots(1, 3, figsize=(16, 4.9), sharey=True)
+fig.subplots_adjust(left=0.085, right=0.985, top=0.80, bottom=0.17, wspace=0.12)
+for ax, (title, subtitle, get, xlim, ref, ref_label, fmt) in zip(axes, panels):
     if ref is not None:
-        ax.axhline(ref, color=MUTED, linewidth=1, linestyle=(0, (3, 3)))
-        ax.annotate(ref_label, (-0.45, ref), xytext=(0, 3), textcoords="offset points",
-                    ha="left", va="bottom", fontsize=8.5, color=MUTED)
-    for i, s in enumerate(SAMPLERS):
+        ax.axvline(ref, color=MUTED, linewidth=1.2, linestyle=(0, (4, 3)), zorder=1)
+        ax.text(ref, -0.75, ref_label, ha="center", va="bottom", fontsize=10, color=MUTED)
+    for y, s in enumerate(ROWS):
         vals = [get(s, k) for k in SEEDS]
-        ax.scatter(i + np.array([-0.12, 0, 0.12]), vals, s=46, marker=MARKER[s], color=COLOR[s],
-                   edgecolors="white", linewidths=1.5, zorder=3)
-        ax.hlines(np.mean(vals), i - 0.28, i + 0.28, color=INK, linewidth=2, zorder=4)
-    ax.set_xticks(xpos, [LABEL[s] for s in SAMPLERS])
-    ax.set_xlim(-0.5, len(SAMPLERS) - 0.5)
-    ax.set_title(title, fontsize=10)
-    ax.grid(axis="x", visible=False)
-axes[2].set_ylim(bottom=0)
-fig.suptitle("Trained on burst25_L4: replay allocation, sample efficiency and held-out hit rate\n"
-             "dots = 3 training seeds (0, 1, 2 from left), black bar = mean",
-             color=INK, fontweight="bold", fontsize=10.5)
+        m = float(np.mean(vals))
+        ax.plot([min(vals), max(vals)], [y, y], color=COLOR[s], alpha=0.35, linewidth=7,
+                solid_capstyle="round", zorder=2)
+        ax.scatter(vals, [y] * 3, s=38, color=COLOR[s], edgecolors="white", linewidths=1.2, zorder=3)
+        ax.scatter(m, y, s=230, color=COLOR[s], edgecolors="white", linewidths=2.5, zorder=4)
+        ax.text(max(vals) + (xlim[1] - xlim[0]) * 0.035, y, fmt.format(m), va="center", ha="left",
+                fontsize=13, fontweight="bold", color=INK)
+    ax.set_xlim(*xlim)
+    ax.set_ylim(len(ROWS) - 0.4, -0.9)
+    if ref == 1.0:
+        ax.set_xticks([1.00, 1.05, 1.10, 1.15])
+    ax.set_yticks(range(len(ROWS)), [LABEL[s] for s in ROWS], fontsize=14, color=INK)
+    ax.tick_params(axis="y", length=0)
+    ax.tick_params(axis="x", labelsize=11)
+    ax.spines["left"].set_visible(False)
+    ax.grid(axis="y", visible=False)
+    ax.text(0, 1.20, title, transform=ax.transAxes, fontsize=16, fontweight="bold", color=INK, va="bottom")
+    ax.text(0, 1.07, subtitle, transform=ax.transAxes, fontsize=11.5, color=MUTED, va="bottom")
+fig.text(0.085, 0.025, "Trained with L4 bursts. Big dot = mean of 3 training seeds, small dots = each seed, "
+         "bar = range across seeds.", fontsize=11, color=MUTED)
 fig.savefig(OUT / "joint_allocation_efficiency_hit.png", dpi=170)
 plt.close(fig)
 
@@ -223,3 +247,100 @@ fig.suptitle("Held-out hit rate by method, training regime and test condition\n"
 fig.savefig(OUT / "heldout_hit_by_condition.png", dpi=170)
 plt.close(fig)
 print("figures written to", OUT)
+
+# ---------------------------------------------------------------- 5. main results table
+COND_SHORT = {"clean": "clean", "indep25": "indep25", "burst25_L4": "L4 bursts", "burst25_L8": "L8 bursts"}
+main_rows, md = [], []
+for regime in REGIMES:
+    md += [f"**Trained on {regime}.** Held-out hit rate, mean of 3 training seeds × 100 "
+           "test seeds (seed min-max in brackets).", "",
+           "| method | " + " | ".join(COND_SHORT[c] for c in CONDITIONS) + " |",
+           "|---|" + "---|" * len(CONDITIONS)]
+    for s in SAMPLERS:
+        cells, row = [], {"train_regime": regime, "method": s}
+        for c in CONDITIONS:
+            t = next(t for t in table if t["train_regime"] == regime and t["test_condition"] == c and t["method"] == s)
+            seeds = [t[f"hit_seed{k}"] for k in SEEDS]
+            row.update({f"hit_{c}": t["hit_rate"], f"hit_{c}_seed_min": min(seeds), f"hit_{c}_seed_max": max(seeds)})
+            cells.append(f"{t['hit_rate']:.3f} ({min(seeds):.2f}-{max(seeds):.2f})")
+        main_rows.append(row)
+        md.append(f"| {LABEL[s]} | " + " | ".join(cells) + " |")
+    md.append("| Random agent | " + " | ".join(f"{random_hit[c]:.3f}" for c in CONDITIONS) + " |")
+    md.append("")
+md.append("Grouped and PER are identical when trained on clean (no outage transitions, one group).")
+write_csv(OUT / "main_results_table.csv", main_rows)
+(OUT / "main_results_table.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
+
+# ---------------------------------------------------------------- figure 4: paired differences with CIs
+from matplotlib.lines import Line2D
+from matplotlib.transforms import blended_transform_factory
+
+PAIR_LABEL = {("grouped", "per"): "Grouped − PER", ("grouped", "mixture"): "Grouped − Mixture",
+              ("grouped", "uniform"): "Grouped − Uniform", ("mixture", "per"): "Mixture − PER"}
+ACCENT, SEED_INK, BAND = "#257de0", "#8c8c8c", "#fdf3dc"
+hit = [c for c in comparisons if c["metric"] == "hit"]
+
+
+def forest(regime, path, title, note=None):
+    fig, ax = plt.subplots(figsize=(9.8, 7.4))
+    fig.subplots_adjust(left=0.22, right=0.70, top=0.86, bottom=0.12)
+    text_at = blended_transform_factory(ax.transAxes, ax.transData)
+    y, header_rows = 0.0, []
+    for a, b in PLANNED_PAIRS:
+        header_rows.append((y, PAIR_LABEL[(a, b)]))
+        y += 0.9
+        for c in CONDITIONS:
+            r = next(x for x in hit if (x["a"], x["b"], x["train_regime"], x["test_condition"]) == (a, b, regime, c))
+            if r["primary"]:
+                ax.axhspan(y - 0.45, y + 0.45, color=BAND, zorder=0, linewidth=0)
+            ax.plot([r["ci_low"], r["ci_high"]], [y, y], color=ACCENT, linewidth=3.2,
+                    solid_capstyle="round", zorder=2)
+            ax.scatter([r[f"diff_seed{k}"] for k in SEEDS], [y] * 3, marker="|", s=90,
+                       color=SEED_INK, linewidths=1.6, zorder=3)
+            ax.scatter(r["diff"], y, s=62, facecolor="white", edgecolor=ACCENT, linewidths=2.2, zorder=4)
+            ax.text(-0.015, y, COND_SHORT[c], transform=text_at, ha="right", va="center",
+                    fontsize=9.5, color=INK)
+            weight = "bold" if r["primary"] else "normal"
+            ax.text(1.03, y, f"{r['diff']:+.3f}", transform=text_at, ha="left", va="center",
+                    fontsize=9.5, color=INK, fontweight=weight, family="DejaVu Sans Mono")
+            ax.text(1.20, y, f"[{r['ci_low']:+.3f}, {r['ci_high']:+.3f}]", transform=text_at,
+                    ha="left", va="center", fontsize=9.5, color=MUTED, fontweight=weight,
+                    family="DejaVu Sans Mono")
+            if r["primary"]:
+                ax.text(1.03, y + 0.42, "primary comparison", transform=text_at, ha="left",
+                        va="top", fontsize=8, color="#9a6a00")
+            y += 1
+        y += 0.6
+    for hy, label in header_rows:
+        ax.text(-0.015, hy, label, transform=text_at, ha="right", va="center", fontsize=10,
+                fontweight="bold", color=INK)
+    ax.text(1.03, -0.9, "mean", transform=text_at, ha="left", va="center", fontsize=8.5, color=MUTED)
+    ax.text(1.20, -0.9, "95% CI", transform=text_at, ha="left", va="center", fontsize=8.5, color=MUTED)
+    ax.axvline(0, color=MUTED, linewidth=1, linestyle=(0, (4, 3)), zorder=1)
+    ax.set_ylim(y - 0.4, -1.4)
+    ax.set_xlim(-0.25, 0.25)
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Difference in held-out hit rate (a − b)")
+    fig.text(0.02, 0.965, title, fontsize=12.5, fontweight="bold", color=INK, va="top")
+    fig.text(0.02, 0.925, "95% nested paired bootstrap CI · 3 training seeds × 100 shared held-out seeds",
+             fontsize=9.5, color=MUTED, va="top")
+    handles = [Line2D([], [], marker="o", linestyle="none", markerfacecolor="white", markeredgecolor=ACCENT,
+                      markeredgewidth=2.2, markersize=8, label="mean difference"),
+               Line2D([], [], color=ACCENT, linewidth=3.2, solid_capstyle="round", label="95% CI"),
+               Line2D([], [], marker="|", linestyle="none", color=SEED_INK, markersize=10,
+                      markeredgewidth=1.6, label="each training seed")]
+    fig.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.02, 0.0), ncols=3, fontsize=9)
+    if note:
+        fig.text(0.98, 0.012, note, ha="right", va="bottom", fontsize=8.5, color=MUTED)
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
+forest("burst25_L4", OUT / "paired_differences_ci.png",
+       "Held-out hit-rate differences — trained with L4 bursts")
+forest("clean", OUT / "paired_differences_ci_clean.png",
+       "Held-out hit-rate differences — trained on clean observations",
+       note="Grouped − PER is 0 by construction: with no outage transitions, grouped = PER.")
+print("main table and paired differences written")
