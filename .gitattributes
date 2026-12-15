@@ -27,3 +27,9 @@ results/lz/csv/** -text whitespace=cr-at-eol
 *.gif binary
 *.mp4 binary
 *.pt binary
+
+# Preserve archived hashes and binary files even under docs/.
+study/evaluation/** -text whitespace=cr-at-eol
+*.npz binary
+*.pptx binary
+*.pdf binary

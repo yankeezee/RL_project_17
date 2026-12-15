@@ -1,3 +1,5 @@
+> Historical project notes. See the [current study and materials](../../README.md) for the completed experiments.
+
 # Final presentation (12 minutes)
 
 The slide deck is a private claude.ai Slides artifact:

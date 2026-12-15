@@ -1,0 +1,47 @@
+{
+  "models": {
+    "ddqn_per_burst25_L4_seed0.pt": "efecc6962d863e36d8d065ae2cec8c8d2d2e3befb8ce2f5c8425aefcc34f56d7",
+    "ddqn_grouped_burst25_L4_seed0.pt": "722e8f596a6d784ec5977c8ab284d33c3493c684bc752996a73ca210f6ee9822",
+    "ddqn_per_burst25_L4_seed1.pt": "5dd619722d43c0bea59a90957b5bd5988d1524db241e35fac1d38d5ee0fd8ee6",
+    "ddqn_grouped_burst25_L4_seed1.pt": "d951f2962e36b53b1cc47e390f8c6ae99f3f76713e45996f37086f1ab227fcef",
+    "ddqn_per_burst25_L4_seed2.pt": "2488bfcc97d044db3e9a5df4320f5aceef7b9a7e38f633b044e55fc258094f26",
+    "ddqn_grouped_burst25_L4_seed2.pt": "7806ac93df8076a5161dc71f9c05911ab836d44a1972f69c578dcb322d7bd62f",
+    "ddqn_per_burst25_L4_seed3.pt": "2d3d9979b603695631d03e121ce3e3f504471862a9ed04150ba25fec1686c003",
+    "ddqn_grouped_burst25_L4_seed3.pt": "bad976f2c9b3d60e44f700a06c7e53e49801c37c8b7e8138210e3c913e5a2343",
+    "ddqn_per_burst25_L4_seed4.pt": "7037342702ade44ffc311b6a64ed7ad28187a962fefae918411b534eedd3a6cc",
+    "ddqn_grouped_burst25_L4_seed4.pt": "7127b48a64e831a5aaabbf21bb1a22b55e038c55f23c668003facbb79e15bf94",
+    "ddqn_per_burst25_L4_seed5.pt": "1b6372f0a8d0e41836e7ea5fef67ff5afec550022639d3dc17808945187f1647",
+    "ddqn_grouped_burst25_L4_seed5.pt": "88918ed79ed937080b281c0a6122834fe8155e7d7ae4d5559efe860ea1a95558"
+  },
+  "sources": {
+    "eval_heldout.csv": "e75f9739d86792b2706b45b01eba00710c0dfb42d482e6c54d7ed73524322d21",
+    "env/doom_env.py": "829f43b9e0e641d47e8f84599484fb204e052eb1a6f4ad2fe794f401c9c2b6b8",
+    "env/outage.py": "913681defb824375c0511bd34e57b4fc4cbe8acdbb27ebc82742c889fe672f3f",
+    "networks.py": "e1d0ee3ef333a99fbc18970fac9ba1806a94743f5393ce7fb6daaae6c63d0a01",
+    "heldout_all_conditions.csv": "0ffbf9737bc5c606392201b9b85d363d4b33e2ddef02c7cb9be77bd05636a7d9"
+  },
+  "protocol": "692ab797ff7a6ab3df714eb1456d77a082810ef0790f9e3af443d8a2bd785265",
+  "run": "1a0b9d45081209cf08b7305f3b82202ccdcdfb6589dac8ff5db0a73efe9e8fe6",
+  "ids": [
+    9100000,
+    9100999
+  ],
+  "conditions": [
+    "clean",
+    "burst25_L8",
+    "burst25_L4",
+    "indep10",
+    "indep25",
+    "indep40",
+    "indep50",
+    "early2",
+    "early4",
+    "early8",
+    "early12",
+    "early16"
+  ],
+  "methods": [
+    "per",
+    "grouped"
+  ]
+}

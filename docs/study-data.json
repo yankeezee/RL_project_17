@@ -1,0 +1,562 @@
+{
+  "clips": {
+    "Kaggle": {
+      "9000000": {
+        "src": "vizdoom_replays/leon_L8_9000000.mp4",
+        "seed": 0,
+        "grouped": {
+          "outcome": "miss",
+          "length": 66
+        },
+        "per": {
+          "outcome": "miss",
+          "length": 15
+        },
+        "mask": "100000000000001111000111111110000001111111111111111111111111111111"
+      },
+      "9000001": {
+        "src": "kaggle.mp4",
+        "seed": 0,
+        "grouped": {
+          "outcome": "hit",
+          "length": 12
+        },
+        "per": {
+          "outcome": "miss",
+          "length": 15
+        },
+        "mask": "111111111111000"
+      },
+      "9000002": {
+        "src": "vizdoom_replays/leon_L8_9000002.mp4",
+        "seed": 0,
+        "grouped": {
+          "outcome": "miss",
+          "length": 40
+        },
+        "per": {
+          "outcome": "miss",
+          "length": 15
+        },
+        "mask": "1111111111111000001111111100000111111101"
+      },
+      "9000005": {
+        "src": "vizdoom_replays/leon_L8_9000005.mp4",
+        "seed": 0,
+        "grouped": {
+          "outcome": "miss",
+          "length": 15
+        },
+        "per": {
+          "outcome": "hit",
+          "length": 13
+        },
+        "mask": "111110000000011"
+      }
+    },
+    "Laptop": {
+      "9000000": {
+        "src": "vizdoom_replays/local_L8_9000000.mp4",
+        "seed": 3,
+        "grouped": {
+          "outcome": "miss",
+          "length": 16
+        },
+        "per": {
+          "outcome": "miss",
+          "length": 31
+        },
+        "mask": "1000000000000011110001111111100"
+      },
+      "9000001": {
+        "src": "laptop.mp4",
+        "seed": 3,
+        "grouped": {
+          "outcome": "hit",
+          "length": 13
+        },
+        "per": {
+          "outcome": "miss",
+          "length": 22
+        },
+        "mask": "1111111111110000011111"
+      },
+      "9000002": {
+        "src": "vizdoom_replays/local_L8_9000002.mp4",
+        "seed": 3,
+        "grouped": {
+          "outcome": "miss",
+          "length": 15
+        },
+        "per": {
+          "outcome": "hit",
+          "length": 23
+        },
+        "mask": "11111111111110000011111"
+      },
+      "9000005": {
+        "src": "vizdoom_replays/local_L8_9000005.mp4",
+        "seed": 3,
+        "grouped": {
+          "outcome": "miss",
+          "length": 17
+        },
+        "per": {
+          "outcome": "miss",
+          "length": 19
+        },
+        "mask": "1111100000000111111"
+      }
+    }
+  },
+  "results": {
+    "extension/burst25_L8": {
+      "Kaggle": {
+        "grouped": 669,
+        "n": 3000,
+        "per": 517,
+        "gap": [
+          5.066667,
+          -2.2,
+          12.1
+        ],
+        "relative_robustness": [
+          -0.333333,
+          -3.8,
+          3.8
+        ]
+      },
+      "Laptop": {
+        "grouped": 476,
+        "n": 3000,
+        "per": 498,
+        "gap": [
+          -0.733333,
+          -7.5008,
+          8.3
+        ],
+        "relative_robustness": [
+          -0.233333,
+          -2.1,
+          1.6333
+        ]
+      }
+    },
+    "extension/clean": {
+      "Kaggle": {
+        "grouped": 720,
+        "n": 3000,
+        "per": 558,
+        "gap": [
+          5.4,
+          -6.1,
+          14.5
+        ],
+        "relative_robustness": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "Laptop": {
+        "grouped": 475,
+        "n": 3000,
+        "per": 490,
+        "gap": [
+          -0.5,
+          -8.3,
+          9.3
+        ],
+        "relative_robustness": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "sweep/burst25_L4": {
+      "Kaggle": {
+        "grouped": 124,
+        "n": 600,
+        "per": 80,
+        "gap": [
+          7.333333,
+          -2.1667,
+          17.8333
+        ],
+        "relative_robustness": [
+          -0.166667,
+          -9.6667,
+          11.5
+        ]
+      },
+      "Laptop": {
+        "grouped": 78,
+        "n": 600,
+        "per": 91,
+        "gap": [
+          -2.166667,
+          -10.5,
+          6.5
+        ],
+        "relative_robustness": [
+          -0.666667,
+          -6.1667,
+          5.5
+        ]
+      }
+    },
+    "sweep/burst25_L8": {
+      "Kaggle": {
+        "grouped": 134,
+        "n": 600,
+        "per": 90,
+        "gap": [
+          7.333333,
+          -4.0,
+          20.5
+        ],
+        "relative_robustness": [
+          -0.166667,
+          -7.8333,
+          9.0
+        ]
+      },
+      "Laptop": {
+        "grouped": 83,
+        "n": 600,
+        "per": 83,
+        "gap": [
+          0.0,
+          -7.5,
+          8.0
+        ],
+        "relative_robustness": [
+          1.5,
+          -2.5,
+          6.5
+        ]
+      }
+    },
+    "sweep/clean": {
+      "Kaggle": {
+        "grouped": 154,
+        "n": 600,
+        "per": 109,
+        "gap": [
+          7.5,
+          -10.5,
+          24.8333
+        ],
+        "relative_robustness": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "Laptop": {
+        "grouped": 86,
+        "n": 600,
+        "per": 95,
+        "gap": [
+          -1.5,
+          -9.8333,
+          8.0
+        ],
+        "relative_robustness": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "sweep/early12": {
+      "Kaggle": {
+        "grouped": 99,
+        "n": 600,
+        "per": 75,
+        "gap": [
+          4.0,
+          -4.5,
+          13.3333
+        ],
+        "relative_robustness": [
+          -3.5,
+          -14.5,
+          10.5
+        ]
+      },
+      "Laptop": {
+        "grouped": 60,
+        "n": 600,
+        "per": 95,
+        "gap": [
+          -5.833333,
+          -12.1667,
+          0.0
+        ],
+        "relative_robustness": [
+          -4.333333,
+          -11.3333,
+          2.5
+        ]
+      }
+    },
+    "sweep/early16": {
+      "Kaggle": {
+        "grouped": 90,
+        "n": 600,
+        "per": 75,
+        "gap": [
+          2.5,
+          -4.8333,
+          10.3333
+        ],
+        "relative_robustness": [
+          -5.0,
+          -17.5,
+          10.5
+        ]
+      },
+      "Laptop": {
+        "grouped": 52,
+        "n": 600,
+        "per": 93,
+        "gap": [
+          -6.833333,
+          -14.8333,
+          1.3333
+        ],
+        "relative_robustness": [
+          -5.333333,
+          -11.6667,
+          1.0
+        ]
+      }
+    },
+    "sweep/early2": {
+      "Kaggle": {
+        "grouped": 128,
+        "n": 600,
+        "per": 91,
+        "gap": [
+          6.166667,
+          -5.0,
+          17.3333
+        ],
+        "relative_robustness": [
+          -1.333333,
+          -10.0,
+          8.5
+        ]
+      },
+      "Laptop": {
+        "grouped": 76,
+        "n": 600,
+        "per": 96,
+        "gap": [
+          -3.333333,
+          -11.5,
+          5.6667
+        ],
+        "relative_robustness": [
+          -1.833333,
+          -8.0,
+          4.0
+        ]
+      }
+    },
+    "sweep/early4": {
+      "Kaggle": {
+        "grouped": 112,
+        "n": 600,
+        "per": 86,
+        "gap": [
+          4.333333,
+          -7.0,
+          15.0
+        ],
+        "relative_robustness": [
+          -3.166667,
+          -11.5,
+          6.0
+        ]
+      },
+      "Laptop": {
+        "grouped": 65,
+        "n": 600,
+        "per": 101,
+        "gap": [
+          -6.0,
+          -13.6667,
+          1.8333
+        ],
+        "relative_robustness": [
+          -4.5,
+          -10.3333,
+          1.3333
+        ]
+      }
+    },
+    "sweep/early8": {
+      "Kaggle": {
+        "grouped": 106,
+        "n": 600,
+        "per": 79,
+        "gap": [
+          4.5,
+          -4.3333,
+          13.5
+        ],
+        "relative_robustness": [
+          -3.0,
+          -13.5,
+          9.0
+        ]
+      },
+      "Laptop": {
+        "grouped": 57,
+        "n": 600,
+        "per": 104,
+        "gap": [
+          -7.833333,
+          -14.8333,
+          -1.1667
+        ],
+        "relative_robustness": [
+          -6.333333,
+          -14.0,
+          1.3375
+        ]
+      }
+    },
+    "sweep/indep10": {
+      "Kaggle": {
+        "grouped": 140,
+        "n": 600,
+        "per": 93,
+        "gap": [
+          7.833333,
+          -4.0,
+          20.0
+        ],
+        "relative_robustness": [
+          0.333333,
+          -7.0,
+          8.5
+        ]
+      },
+      "Laptop": {
+        "grouped": 81,
+        "n": 600,
+        "per": 95,
+        "gap": [
+          -2.333333,
+          -9.5,
+          5.1667
+        ],
+        "relative_robustness": [
+          -0.833333,
+          -6.0,
+          4.8333
+        ]
+      }
+    },
+    "sweep/indep25": {
+      "Kaggle": {
+        "grouped": 129,
+        "n": 600,
+        "per": 84,
+        "gap": [
+          7.5,
+          -0.6667,
+          15.3333
+        ],
+        "relative_robustness": [
+          0.0,
+          -13.0,
+          12.3333
+        ]
+      },
+      "Laptop": {
+        "grouped": 79,
+        "n": 600,
+        "per": 98,
+        "gap": [
+          -3.166667,
+          -8.5,
+          2.3333
+        ],
+        "relative_robustness": [
+          -1.666667,
+          -12.0,
+          7.8333
+        ]
+      }
+    },
+    "sweep/indep40": {
+      "Kaggle": {
+        "grouped": 123,
+        "n": 600,
+        "per": 81,
+        "gap": [
+          7.0,
+          -1.0,
+          14.8333
+        ],
+        "relative_robustness": [
+          -0.5,
+          -14.1667,
+          12.6667
+        ]
+      },
+      "Laptop": {
+        "grouped": 81,
+        "n": 600,
+        "per": 96,
+        "gap": [
+          -2.5,
+          -7.5,
+          2.5
+        ],
+        "relative_robustness": [
+          -1.0,
+          -11.5,
+          8.5
+        ]
+      }
+    },
+    "sweep/indep50": {
+      "Kaggle": {
+        "grouped": 112,
+        "n": 600,
+        "per": 78,
+        "gap": [
+          5.666667,
+          -2.5,
+          13.3333
+        ],
+        "relative_robustness": [
+          -1.833333,
+          -14.5,
+          11.0
+        ]
+      },
+      "Laptop": {
+        "grouped": 85,
+        "n": 600,
+        "per": 89,
+        "gap": [
+          -0.666667,
+          -5.8333,
+          4.5
+        ],
+        "relative_robustness": [
+          0.833333,
+          -9.0,
+          10.5
+        ]
+      }
+    }
+  }
+}

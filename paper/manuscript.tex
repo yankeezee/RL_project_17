@@ -1,0 +1,272 @@
+\begin{abstract}
+Intermittent observations can affect both the decisions a reinforcement learning agent makes and the experience it revisits during training. We study how prioritized experience replay (PER) allocates updates when observations arrive in bursts separated by gaps. We compare replay rules in ViZDoom, reconstruct their sampling probabilities on identical buffers, and evaluate trained Double DQN agents under controlled observation loss. PER assigns excess probability to transitions at the ends of sequences affected by outages. Additional trajectories reveal distinct contributions from the return of observations and from episode termination. We derive a grouped sampler that matches the frequency of affected transitions to their share of the buffer while preserving relative priorities within each group. This constraint removes the aggregate sampling imbalance, but we find no consistent improvement in robustness to longer outages.
+\end{abstract}
+\iflayout{}{\begin{IEEEkeywords}prioritized experience replay, partial observability, Double DQN, observation loss, ViZDoom\end{IEEEkeywords}}
+
+\section{Introduction and Research Questions}
+A reinforcement learning agent with a limited training budget must decide which past interactions to revisit. Experience replay lets the agent learn repeatedly from stored transitions. Prioritized experience replay (PER) directs more updates toward transitions with large temporal-difference (TD) errors, on the premise that the agent has more to learn from them \cite{per}. This premise becomes difficult to assess when the agent observes its environment intermittently.
+
+During a gap in visual observations, a moving object can follow several trajectories consistent with the agent's recent history \cite{drqn}. Replaying the same transition may help the agent improve its prediction, but it cannot supply the missing measurements. When observations resume, the first new frame may reveal motion the agent could only estimate. A large TD error can therefore arise even when the agent made a reasonable prediction given the information available to it \cite{uper,reaper}.
+
+The distinction matters for replay design. If high errors persist throughout a gap, PER may repeatedly sample transitions that offer little new information. If errors concentrate when observations resume or an episode ends, reducing replay across the entire gap could also suppress informative updates. The overall frequency of replay during outages cannot distinguish these possibilities.
+
+We investigate two questions in ViZDoom. \emph{Does PER sample transitions affected by observation loss more often than their share of the buffer would predict, and where does any excess occur? Does matching replay frequency to that share improve robustness to longer outages?}
+
+We compare sampling rules on identical buffers and use delivery logs to separate the onset of a gap, continued loss, recovery and termination. To assess robustness, we measure how each trained policy's performance changes when we introduce outages into the same evaluation scenarios.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.94\textwidth]{overview.pdf}
+\caption{Observation loss and replay in ViZDoom. \textbf{(a)} The agent tracks a moving target. \textbf{(b)} L4 and L8 have the same stationary loss rate but different mean outage lengths. \textbf{(c)} Three missing observations affect four transitions. \textbf{(d)} PER samples the tagged group by priority mass and Grouped PER by count. The timelines and priorities are illustrative.}
+\label{fig:channel}
+\end{figure*}
+
+\section{Related Work and Experimental Setting}
+\subsection{Replay under imperfect information}
+Double DQN separates action selection and evaluation in its bootstrap target \cite{double}. Proportional PER uses the last available absolute TD error to choose which stored transition to revisit \cite{per}. Buffer capacity and the rate of replay also affect learning \cite{fedus}. We fix both across methods. Earlier work on flickering observations studies how a recurrent estimator can integrate incomplete histories \cite{drqn}. Here we fix the history encoder to isolate the choice of replay distribution.
+
+Uncertainty Prioritized Experience Replay estimates which uncertainty can be reduced through learning \cite{uper}. Reliability-Adjusted Prioritized Experience Replay uses a measure of TD-error reliability \cite{reaper}. We use a directly logged delivery indicator. It requires no additional uncertainty model, but cannot distinguish noise from a valuable observation update.
+
+Two recent approaches clarify what our grouping controls. Hierarchical PER samples strata by occupancy and then prioritizes within TD-error quantiles in a dialogue task \cite{hper}. We apply this two-stage structure to an exogenous delivery label. Miró López-Feliu and van Hoof \cite{siblings} preserve between-group priorities and change conditional selection among outcomes. We preserve conditional priorities and change between-group mass. Our contribution is the delivery-based audit, the analysis of tag boundaries and the controlled robustness tests.
+
+\subsection{Task and observations}
+We use the \texttt{predict\_position} scenario in ViZDoom 1.3.3 \cite{vizdoom} (\termref~\ref{fig:channel}(a)). A stationary agent has one opportunity to hit a moving target and can wait, rotate in either direction or use that opportunity. Each action lasts four engine tics. The time limit is 300 tics, at most 75 decisions. Reward is $-0.001$ per executed tic and $+1$ for success. We record a hit even if the engine registers it before the terminal step. Miss and timeout are distinct outcomes.
+
+The network receives four consecutive 12-feature records and normalized remaining time. Each record contains heading as sine and cosine, the previous action as a four-way indicator, delivery and detection flags, two normalized coordinates of the last visible detection, measurement age and an initialization flag. A delivered frame may contain no detection. Without a fresh detection the last coordinates persist and age increases, capped at 20 decisions. Heading remains available. The network has no access to the hidden trajectory, velocity or raw pixels.
+
+\subsection{Delivery and tagging}
+Let $d_t=1$ denote delivery and $z_t=1$ denote termination. We tag transition $t$ when $d_t=0$ or when $z_t=0$ and $d_{t+1}=0$. A tag thus covers either side of the bootstrap calculation.
+For a terminal transition, only the current observation matters.
+
+\section{Replay Distributions and Their Properties}
+\subsection{Sampling rules}
+Let $N$ be the number of occupied slots, $G_c$ the index set for tag $c\in\{0,1\}$, and $q_c=|G_c|/N$. For an updated record, the sampling mass is $u_i=(|\delta_i|+10^{-6})^{\alpha}$ with $\alpha=0.6$. A new record receives the largest stored raw priority before eviction, initially $1+10^{-6}$. The four draw laws are
+\begin{align}
+ U_i &= 1/N, & P_i &= u_i/\sum_j u_j, \nonumber\\
+ M_i &= (U_i+P_i)/2, &
+ G_i &= q_{c_i}\frac{u_i}{\sum_{j\in G_{c_i}}u_j}.\label{eq:laws}
+\end{align}
+Uniform ($U$) ignores priorities. PER ($P$) normalizes globally. Mixture ($M$) reduces prioritization without using the delivery label. Grouped PER ($G$) draws an occupied group by size and selects a record by priority within that group. All methods sample with replacement.
+
+In \termref~\ref{fig:channel}(c)--(d), the four tagged transitions account for $9/15$ of the priority mass and $4/10$ of the records. Given a tagged draw, PER and Grouped PER both select the recovery transition with probability $5/9$. Its overall probability therefore falls from $33.3\%$ under PER to $22.2\%$ under Grouped PER.
+
+\lead{When does oversampling occur?} Write $q=q_1$, $p=P(G_1)$ and $\bar u_c$ for mean mass in group $c$. With both groups occupied,
+\begin{equation}
+ p-q=\frac{q(1-q)(\bar u_1-\bar u_0)}
+ {q\bar u_1+(1-q)\bar u_0}.\label{eq:excess}
+\end{equation}
+Thus PER assigns excess mass exactly when tagged records have higher mean transformed priority. Grouped PER assigns $G(G_c)=q_c$ in expectation. With only one occupied group it reduces to PER.
+
+\subsection{Minimum change under an occupancy constraint}
+\lead{Proposition 1.} For a fixed buffer with positive priorities, Grouped PER uniquely minimizes $D_{\KL}(Q\Vert P)$ over distributions $Q$ satisfying $Q(G_c)=q_c$ for every occupied group.
+
+\emph{Proof.} Set $p_c=P(G_c)$. In each group substitute $Q_i=q_c Q(i\mid G_c)$ and $P_i=p_cP(i\mid G_c)$ into the definition of relative entropy. Collecting terms gives
+\begin{equation}
+ \wideeq{D_{\KL}(Q\Vert P)=D_{\KL}(q_{\cdot}\Vert p_{\cdot})+
+ \sum_c q_c D_{\KL}\!\left(Q(\cdot\mid G_c)\Vert P(\cdot\mid G_c)\right).}{\begin{aligned}
+ D_{\KL}(Q\Vert P) &= D_{\KL}(q_{\cdot}\Vert p_{\cdot})\\
+ &\quad + \sum_c q_c D_{\KL}(Q_c\Vert P_c).
+\end{aligned}}
+\end{equation}
+\iflayout{}{Here $Q_c$ and $P_c$ denote the conditional laws within $G_c$. }The first term is fixed. Each remaining term is nonnegative and vanishes exactly when the two conditional distributions agree. The resulting probabilities equal $G_i$ in Eq.~\eqref{eq:laws}. \hfill$\square$
+
+\lead{Corollary.} Since $G_i/P_i=q_c/p_c$ is constant within each group,
+\begin{equation}
+ \wideeq{\TV(G,P)=\tfrac12\sum_i|G_i-P_i|=\tfrac12\sum_c|q_c-p_c|=|q-p|.}{\begin{aligned}
+ \TV(G,P)&=\tfrac12\sum_i|G_i-P_i|\\
+ &=\tfrac12\sum_c|q_c-p_c|=|q-p|.
+\end{aligned}}
+\end{equation}
+The last equality uses two groups. This change is the smallest total variation compatible with the prescribed tag share because the event $G_1$ alone changes by $|q-p|$. Uniqueness pertains to the KL objective. The constraint itself is a diagnostic choice whose effect on policy performance still requires testing.
+
+\subsection{What importance weighting preserves}
+With draw law $S$, the normalized weight is $w_i=(S_{\min}/S_i)^\beta$. For fixed network parameters and buffer contents let $g_i$ be the gradient of the individual Huber loss with the target detached. Then
+\begin{equation}
+ \mathbb{E}_S[\widehat g]=\sum_i S_i w_i g_i=S_{\min}^{\beta}\sum_i S_i^{1-\beta}g_i.\label{eq:grad}
+\end{equation}
+At $\beta=1$ the expected gradient before Adam is $NS_{\min}$ times the uniform mean. Sampling can still change its scale, variance, optimizer history and subsequent experience.
+
+\section{Experimental Design}
+\subsection{Observation process}
+The clean channel always delivers. Independent loss drops each post-reset update with probability $\rho$. A two-state Markov channel generates bursts with mean duration $L$ and stationary loss $\rho=0.25$ according to
+\begin{equation}
+ \wideeq{\Pr(d_{t+1}=1\mid d_t=0)=1/L,\qquad
+ \Pr(d_{t+1}=0\mid d_t=1)=\rho/[L(1-\rho)].}{\begin{aligned}
+ \Pr(d_{t+1}=1\mid d_t=0)&=1/L,\\
+ \Pr(d_{t+1}=0\mid d_t=1)&=\rho/[L(1-\rho)].
+\end{aligned}}
+\end{equation}
+We call the $L=4$ and $L=8$ processes L4 and L8. Episodes start with an available observation. Scenario ID initializes both the environment and a separate channel random stream. Matched policies see the same mask until one terminates. Realized loss can depend on the policy through episode length. Even at stationarity the nonterminal L4 tag probability is $\rho+\rho/L=31.25\%$ because tags also include the next observation.
+
+\subsection{Training protocol}
+A two-layer multilayer perceptron with 64 ReLU units per hidden layer estimates action values from the 49 features. For nonterminal samples, Double DQN selects the next action with the online network and evaluates it with a target network. With $\gamma=0.99$,
+\begin{equation}
+ \wideeq{y_i=r_i+\gamma(1-z_i)Q_{\bar\theta}(s'_i,\arg\max_a Q_\theta(s'_i,a)),\quad
+ \delta_i=y_i-Q_\theta(s_i,a_i).}{\begin{aligned}
+ y_i&=r_i+\gamma(1-z_i)Q_{\bar\theta}(s'_i,\arg\max_a Q_\theta(s'_i,a)),\\
+ \delta_i&=y_i-Q_\theta(s_i,a_i).
+\end{aligned}}
+\end{equation}
+At termination, including timeout, the target is just $r_i$. Adam minimizes the batch mean of $w_i\,\mathrm{Huber}_1(\delta_i)$ with full marginal sampling probabilities. The linear $\beta$ schedule runs from 0.4 to 1. Exploration decreases linearly from 1 to 0.05 over 100,000 decisions and stays there. The FIFO buffer holds 50,000 records. Starting at decision 5,000, we draw 64 samples every four decisions. Each 300,000-decision run includes 73,751 updates. Duplicate draws enter the loss separately. Priority refresh uses the maximum absolute pre-update error for repeated indices.
+
+\begin{tbl}{Training design. Each regime includes all four samplers. Copy periods count optimizer updates. Hardware labels identify series whose learner settings and training seeds also differ.}{tab:grid}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule Series & Training regime & Learning rate & Copy period & Seeds & Runs\\\midrule
+Kaggle & Clean and L4 & $2.5\times10^{-4}$ & 250 & 0--2 & 24\\
+Laptop & L4 & $1.0\times10^{-4}$ & 1,000 & 3--5 & 12\\\bottomrule
+\end{tabular*}
+\end{tbl}
+
+Table~\ref{tab:grid} summarizes the final design. We retained the full training budget after a shorter pilot (Appendix~\ref{app:training}). A grid crossed four learning rates ($10^{-4},2.5\times10^{-4},5\times10^{-4},10^{-3}$) with copy periods of 100, 250 and 1,000 updates. Each setting used Uniform and PER, training seeds 20 and 21, and 100 pilot scenarios. The same choice applied to all Kaggle methods. Laptop retained the proposal settings. Earlier development checks used some main training seeds. The final choice used separate seeds, and the original held-out IDs were reserved for evaluation. We report the series separately throughout.
+
+\subsection{Two stages of evaluation}
+The original study tested all 36 final networks on 100 shared IDs in each of four conditions, plus 400 random-reference episodes. The four channels were clean, independent 25\% loss, L4 and L8. The planned comparison was Grouped minus PER hit rate after L4 training under L8 evaluation. We evaluated greedy final checkpoints without further exploration. Our follow-up reused the 12 L4-trained PER and Grouped networks for 48,000 new episodes. We set the follow-up evaluation grid after examining the original results and before generating new outcomes. Section~\ref{sec:perf} reports the two stages separately.
+
+
+\section{Replay Allocation During Training}
+\subsection{Time-matched allocation}
+At each update $t$, let $b_t$ be the fraction of tagged records currently stored and $a_t$ the fraction of the 64 draws carrying a tag. We measure excess in percentage points (pp) as
+\begin{equation}
+ A=\frac{100}{T}\sum_{t=1}^T(a_t-b_t),\qquad T=73{,}751 .
+\end{equation}
+This compares draws to the records eligible at the same time. Comparing all draws to the final buffer would conflate selection with changes in the experiences collected as the policy learns. We compute $A$ for each training run and give the three runs per cell equal weight.
+
+\fig{training}{Excess allocation during L4 training. Dots show training seeds. Horizontal segments mark means over seeds. Each run contributes 4,720,064 draws, including repeated indices.}{fig:train}
+
+\begin{tbl}{L4 training. Buffer and draw columns give time-matched shares. Loss gives the tagged fraction of cumulative importance-weighted Huber loss. The range covers the three estimates of $A$ in each cell.}{tab:alloc}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule Series & Method & Buffer (\%) & Draws (\%) & $A$ (pp) & Loss (\%) & Range (pp)\\\midrule
+\tableinput{tables/training.tex}\bottomrule
+\end{tabular*}
+\end{tbl}
+
+\subsection{Excess draws and weighted loss differ}
+PER oversamples outage-tagged transitions in all six L4 runs (\termref~\ref{fig:train}). The mean excess is 3.12 pp on Kaggle and 2.78 pp on Laptop, equivalent to 11.4\% and 10.1\% of their respective buffer shares. The 50/50 mixture roughly halves the excess. Uniform and Grouped lie within 0.06 pp of zero across runs, consistent with their sampling laws. Equation~\eqref{eq:excess} predicts half the excess for Mixture on an identical buffer. Each training rule collects its own data, so exact halving need only hold in a fixed-buffer comparison.
+
+For Laptop PER the draw share exceeds occupancy by 2.78 pp, yet the loss share exceeds occupancy by only 0.37 pp. On Kaggle, Mixture gives fewer draws to tagged transitions than PER while assigning them a larger fraction of weighted loss. Within each group, error size and importance weight also matter. Even a measured loss share leaves the direction and cancellation of individual gradients unresolved. Appendix~\ref{app:weights} varies both exponents on the same records.
+
+\section{Replay at Outage Boundaries}
+\subsection{Comparing samplers on identical experience}
+We reconstruct draw probabilities from stored priorities in the last 50,000 records of each L4 run. On all 12 Kaggle snapshots, replaying with PER gives 1.03--1.18 times the stored tag share. To examine position we use Laptop snapshots with insertion IDs and replay counts. We sort records by insertion and define a run as a maximal sequence of consecutive tags. Runs touching a buffer boundary remain in the denominator but receive no position label. The three Laptop PER snapshots contain 8,606 complete runs.
+
+\fig{runs}{Replay by position in a tagged run. (a) Expected draw share minus buffer share on the same three Laptop PER snapshots. (b) Last minus first replay count in each method's own snapshots. Small dots show individual seeds. Lines connect means across run lengths. Counts accumulate from insertion to the snapshot.}{fig:runs}
+
+\lead{The last position accounts for more than the total excess.} On PER snapshots (\termref~\ref{fig:runs}), last records occupy 5.74\% of storage and receive 10.39\% of PER draws. Their excess of 4.65 pp outweighs a combined deficit of 0.75 pp across the remaining tagged records. Interior records alone fall from 15.78\% of storage to 14.84\% of draws. The resulting 3.90 pp excess refers to the final buffers, whereas Table~\ref{tab:alloc} averages over training.
+
+Grouped restores aggregate occupancy. It reduces the last-position share to 9.09\%, still 3.35 pp above storage. The interior share falls further to 12.99\%. This follows from multiplying all tagged probabilities by $q/p$. The operation keeps the relative odds of drawing the last versus an interior record unchanged.
+
+\subsection{Do historical counts show the same ordering?}
+Despite its shorter time in storage, the last record accumulated 6.19 more draws than the first on average under PER. The seed differences were 6.41, 6.44 and 5.74 draws, compared with $-0.12$, $+0.02$ and $-0.03$ for Uniform. The PER gap grew from 3.68 draws for length two to 8.50 for length nine or more, increasing across all four exploratory bins in every seed.
+
+\lead{Alignment check.} We circularly shifted the last-position indicator inside blocks of 5,000 insertions while holding priorities fixed. For each of the 4,999 nonzero offsets we applied a common shift across blocks. The central 95\% of shifted excesses lay within $[-0.25,0.30]$ pp in every PER snapshot. Unshifted estimates ranged from 4.31 to 5.23 pp. This is a descriptive check for local alignment. Serial dependence precludes treating the shifts as independent replicates.\par Stored priorities can be stale. Adjacent tags can bridge outages or episode boundaries, and the snapshots lack separate delivery and terminal flags. We therefore turn to newly recorded trajectories to separate recovery from termination. These trajectories let us investigate a possible explanation for the allocation pattern, while leaving its historical decomposition unidentified.
+
+\section{Separating Recovery from Termination}
+\subsection{A diagnostic on newly recorded trajectories}
+The follow-up logged 960,089 transitions. For each frozen greedy network we compute the absolute one-step residual using that network on both sides,
+\begin{equation}
+ e_t=\left|r_t+\gamma(1-z_t)\max_a Q_\theta(s_{t+1},a)-Q_\theta(s_t,a_t)\right|.
+\end{equation}
+Historical Double DQN priorities used an evolving target network. This diagnostic instead measures the consistency of the final value estimates along their own trajectories. We split nonterminal transitions by $(d_t,d_{t+1})$ into stable delivery $(1,1)$, onset $(1,0)$, ongoing loss $(0,0)$ and recovery $(0,1)$. We also exclude positive immediate rewards because a success can precede termination.
+
+\fig{recovery}{Mean absolute residuals on L4, excluding terminal transitions and positive rewards. Bars use the input seen by the policy. Circles use a reconstructed history with full delivery and the same executed action. We average within each network and phase, then across three networks.}{fig:recovery}
+
+\subsection{What changes when the observation history is restored?}
+The mean residual at recovery exceeds that during ongoing loss in every network. \termref~\ref{fig:recovery} shows the L4 comparison. Individual ratios range from 1.72 to 2.61 on L4, from 1.93 to 2.78 on L8 and from 2.08 to 4.27 under a forced early gap of eight observations. For Kaggle PER on L4, the four phase means in temporal order are 0.0233, 0.0347, 0.0264 and 0.0588. This pattern is consistent with a revision of the bootstrap value when delivery resumes.
+
+To test the role of the input, we rebuild both histories using every available frame along the visited trajectory. We hold actions, rewards and phase labels fixed. For Kaggle PER, the recovery mean falls to 0.0218. The recovery-minus-ongoing gap shrinks from 0.0324 to 0.0010. The estimated reduction is 0.0313 with a scenario bootstrap interval of $[0.0257,0.0373]$. All four L4 cells show a smaller gap (Appendix~\ref{app:phase}). Restoring history changes the input to both value estimates and can make the original action suboptimal under that input. This check isolates input sensitivity at fixed transitions.\par\lead{Delivery versus detection.} Recovery can return a frame without a visible target. In all four L4 cells the mean residual is higher when the returning frame contains a detection. For Kaggle PER it is 0.0623 with detection (472 transitions) and 0.0378 without (68). Visibility depends on the state and earlier actions, so the difference is descriptive.
+
+\subsection{How much of the endpoint signal comes from termination?}
+Across 2,400 L4 episodes, 2,130 of 2,734 within-episode tag endings coincide with recovery and 604 with termination. Applying hypothetical mass $(e_t+10^{-6})^{0.6}$ over all transitions within each network, the Kaggle PER endpoint excess of 4.84 pp splits into 2.10 pp from recovery and 2.74 pp from termination. Laptop PER gives $4.13=1.54+2.59$ pp. Terminal events supply over half of both excesses despite being a minority of endings. This decomposition includes rewards and uses fresh residuals.
+
+\section{Policy Performance and Robustness}\label{sec:perf}
+\subsection{Two estimands and two sources of variation}
+Let $H_m(c)$ be hit rate in percent averaged equally over training seeds for method $m$ in condition $c$. We distinguish an absolute performance difference $D$ from a change relative to clean delivery $R$,
+\begin{equation}
+ \wideeq{D(c)=H_G(c)-H_P(c),\qquad R(c)=D(c)-D(\mathrm{clean}).}{\begin{aligned}D(c)&=H_G(c)-H_P(c),\\R(c)&=D(c)-D(\mathrm{clean}).\end{aligned}}
+\end{equation}
+Positive $R$ means Grouped retains more performance relative to its own clean baseline. A policy can win under outages simply by starting with higher clean performance.
+
+The planned L8 comparison used 100 shared IDs (9,000,000--9,000,099). The original paired bootstrap drew three training rows with replacement and resampled IDs separately within each selected row. We also resample the same ID columns across all rows to retain shared scenario difficulty. For the extension we show this crossed analysis alongside ID-only resampling conditional on the trained networks \cite{agarwal,owen}. Each interval uses the 2.5th and 97.5th percentiles of 10,000 paired replicates. Three training rows give a poor estimate of between-run variation. All intervals are pointwise.
+
+\begin{tbl}{Hit rates (\%) for L4-trained networks. The first interval uses the original nested procedure for the initial test and fixed networks for the extension. The crossed column resamples training rows and IDs together. All differences and limits are in pp.}{tab:out}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule Series & Test (IDs) & PER & Grouped & $D$ & First interval & Crossed interval\\\midrule
+Kaggle & L8 (100) & 17.00 & 21.67 & +4.67 & $[-4.33,14.00]$ & $[-6.00,15.00]$\\
+Laptop & L8 (100) & 14.00 & 14.33 & +0.33 & $[-9.67,13.00]$ & $[-11.00,14.33]$\\\midrule
+Kaggle & Clean (1,000) & 18.60 & 24.00 & +5.40 & $[3.67,7.20]$ & $[-6.10,14.50]$\\
+ & L8 (1,000) & 17.23 & 22.30 & +5.07 & $[3.33,6.87]$ & $[-2.20,12.10]$\\
+Laptop & Clean (1,000) & 16.33 & 15.83 & $-0.50$ & $[-2.20,1.20]$ & $[-8.30,9.30]$\\
+ & L8 (1,000) & 16.60 & 15.87 & $-0.73$ & $[-2.40,0.93]$ & $[-7.50,8.30]$\\\bottomrule
+\end{tabular*}
+\end{tbl}
+\fig{intervals}{Paired estimates and 95\% intervals. $D$ is the hit rate difference and $R$ adjusts for the clean difference. L8 uses 1,000 new IDs. Early 8 forces a gap on the first 200. Positive values favor Grouped.}{fig:intervals}
+
+Table~\ref{tab:out} compares the original and extended tests. On new IDs the Kaggle L8 differences by seed are $+5.7$, $-2.6$ and $+12.1$ pp. The aggregate advantage persists for these networks, yet most of it is visible under clean delivery. The crossed estimates (\termref~\ref{fig:intervals}) for $R(\mathrm{L8})$ are $-0.33$ pp $[-3.80,3.80]$ on Kaggle and $-0.23$ pp $[-2.10,1.63]$ on Laptop. More scenarios improve precision for fixed networks. The training sample remains small.
+
+
+\section{Controlled Exposure and Loss Severity}
+With a delivered reset and stationary loss fixed at 25\%, the probability of at least one outage in the next $n$ scheduled updates is $1-(1-1/(3L))^n$. For $n=8$, this is 50.1\% on L4 and 28.9\% on L8. A longer expected burst can therefore produce fewer affected short episodes. In the new L8 evaluation only 56.3--60.7\% of episodes encountered a missing observation across the four cells.
+
+We force a gap starting at observation index three, following three deliveries including reset. Delivery resumes after the specified duration if the episode continues. All assigned episodes enter the analysis. Every forced-gap episode reached the first missing observation. Independent losses provide a second test with no fixed onset.
+
+\fig{sweeps}{Performance against scheduled gap duration and independent loss probability. Both panels use the first 200 new IDs and the same clean origin. Lines connect tested settings.}{fig:sweeps}
+
+\begin{tbl}{Paired comparisons on the same 200 IDs. Each method column averages three training seeds. G denotes Grouped. $D$ and $R$ use percentage points. The L8 and clean rows here are subsets of the 1,000-ID evaluation.}{tab:grid2}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule & \multicolumn{4}{c}{Kaggle} & \multicolumn{4}{c}{Laptop}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Condition & PER (\%) & G (\%) & $D$ & $R$ & PER (\%) & G (\%) & $D$ & $R$\\\midrule
+\tableinput{tables/sweep.tex}\bottomrule
+\end{tabular*}
+\end{tbl}
+
+Across the two learner settings (\termref~\ref{fig:sweeps} and Table~\ref{tab:grid2}), all ten forced-gap estimates of $R$ are negative. In the follow-up's designated eight-step test, Laptop Grouped trails PER in each seed. Its crossed interval for $D$ is $[-14.83,-1.17]$ pp, while the interval for $R$ spans zero at $[-14.00,1.34]$ pp. Independent loss gives mixed signs. At 25\% both Kaggle methods lose 4.17 pp. These estimates share policies and IDs. We applied no multiplicity correction.
+
+\section{Action Selection Under Observation Loss}
+\subsection{Paired rollouts}
+For each policy we compare the action sequence in a degraded rollout with its clean rollout on the same ID. We flag the first different action over their common prefix. Once paths diverge, subsequent actions can reflect different visited states. We separately count episodes whose binary success changes in either direction. If $l$ and $g$ count lost and gained hits in $n$ pairs, the fraction changed is $(l+g)/n$ and the net drop is $(l-g)/n$.
+
+\fig{behavior}{Within-policy changes relative to clean delivery on the first 200 new IDs. The panels use different vertical scales. Each bar combines three training seeds. The binary endpoint is success versus any other outcome.}{fig:behavior}
+
+\termref~\ref{fig:behavior} compares action and outcome changes on the shared subset. Under L8 on all 1,000 IDs, 52.23--57.37\% of episodes change an action, while only 3.90--6.07\% change outcome. Kaggle Grouped loses 104 clean successes and gains 53 out of 3,000 pairs, a 5.23\% turnover but a 1.70 pp net drop. Laptop Grouped loses 58 and gains 59. In the early eight-step test, 99--100\% of episodes change an action and 14.17--16.33\% change outcome. Hit rate alone conceals most behavioral responses.\par The original 100 IDs show a similar distinction. Kaggle PER loses ten clean hits and gains five under L8, and Grouped loses thirteen and gains five. The resulting 5.0\% and 6.0\% turnover rises to 15.7\% and 19.3\% under independent 25\% loss. Both Laptop methods also show more turnover under independent loss than under L4 and more under L4 than L8.
+
+\subsection{Action values on the same visited states}
+We also evaluate the network twice at each visited decision, using the observed history and a full-delivery history with identical previous actions. Greedy disagreement compares these two maximizers. The margin is the difference between the two largest action values. Each mean first averages over missing steps within one network, then equally across networks.
+
+\begin{tbl}{Missing observations during L8 on the 1,000 new IDs. Step counts are totals. Shift denotes the mean absolute change in maximum action value. Full denotes reconstructed delivery along the visited path.}{tab:q}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule Series & Method & Steps & Disagree (\%) & Shift & Margin & Full margin\\\midrule
+Kaggle & PER & 10,526 & 59.00 & 0.0513 & 0.0170 & 0.0148\\
+ & Grouped & 12,177 & 61.08 & 0.0699 & 0.0216 & 0.0174\\
+Laptop & PER & 13,595 & 60.46 & 0.0373 & 0.0145 & 0.0160\\
+ & Grouped & 11,267 & 58.10 & 0.0379 & 0.0180 & 0.0142\\\bottomrule
+\end{tabular*}
+\end{tbl}
+
+Both Grouped cells in Table~\ref{tab:q} have a wider mean margin during loss, even as the preferred action differs on most missing steps. The margin describes the network's ranking. Inferring confidence would require a separate calibration test against action quality. Full delivery still leaves partial observability whenever the target is outside the visible region.
+
+\section{Discussion}
+\subsection{Why can the recovery transition be surprising?}
+Consider an idealized squared-error predictor at a fixed history and action. Let $Y$ be a random one-step target, $X$ the information already available and $F$ an additional measurement. Assume finite second moments. Write $\mu=E[Y\mid X]$ and $\mu_F=E[Y\mid X,F]$. Expanding $Y-\mu=(Y-\mu_F)+(\mu_F-\mu)$ and conditioning first on $(X,F)$ eliminates the cross term, giving
+\begin{equation}
+ \wideeq{E[(Y-\mu)^2\mid X]=E[(Y-\mu_F)^2\mid X]+E[(\mu_F-\mu)^2\mid X].}{\begin{aligned}
+ E[(Y-\mu)^2\mid X]&=E[(Y-\mu_F)^2\mid X]\\
+ &\quad+E[(\mu_F-\mu)^2\mid X].
+\end{aligned}}
+\end{equation}
+A measurement that changes the conditional mean produces a positive revision term even for an optimal predictor. For example, two equally likely hidden states with conditional targets $+v$ and $-v$ give a prediction of zero before a revealing observation and an absolute revision of $|v|$ afterward. Repeated missing observations may add little information about which state is present.
+
+This illustration motivates checking the recovery boundary. Our networks approximate action values with finite histories, the bootstrap target depends on those networks, and PER uses fractional powers of absolute residuals. The identity alone implies no ordering of empirical priorities. The observed recovery peak, its attenuation with full delivery and the distinct terminal contribution are the relevant empirical evidence.
+
+\subsection{What the comparison can establish}
+The sampling law explains why Grouped controls total exposure while preserving a preference for endpoints. Loss weighting can already attenuate the aggregate difference. Moreover, a useful update may occur exactly when information returns or the outcome becomes known. Reducing the probability of those transitions could hurt learning. The present design cannot identify the learning value of an additional draw from a particular phase.
+
+The original Kaggle comparison illustrates a second problem. Of 300 matched L8 pairs, 123 ended without either policy seeing a missing observation. Grouped had 32 successes against 19 in that subset and 33 against 32 in the rest. Episode length depends on the policy, making this a selected subgroup. The forced gaps address exposure by design, and the clean-relative contrast directly measures retained performance. Both temper a robustness interpretation of the original 14-hit advantage.
+
+\subsection{Limitations and future work}
+There is one short-horizon task, one observation encoder and three training seeds per learner setting. The two settings change optimization parameters and seed sets together. The same scenarios recur across several exploratory comparisons. Neither a hardware effect nor a reliable method ranking follows from the differences between series.
+
+A decisive follow-up would log both delivery flags, termination, reward and priority refresh time during training. A phase-specific sampler could keep terminal mass fixed and redistribute a matched amount between ongoing loss and recovery. Comparing it with PER and a uniform--PER mixture across more independent training seeds, a second task and a prespecified $R$ would test whether recovery draws have distinctive learning value.
+
+\section{Conclusion}
+PER oversampled tagged records in every burst-trained PER run. In archived buffers the last position explained more than the net excess. New trajectories implicated both recovery and termination. Grouped PER controls the tag share exactly in expectation, while the evidence for improved robustness remains inconclusive.

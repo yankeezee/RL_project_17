@@ -1,223 +1,93 @@
-# Does prioritized replay oversample observation outages in ViZDoom?
+# Where does prioritized replay concentrate during observation outages?
 
-A controlled replay-allocation study in ViZDoom predict_position.
-The protocol is [Research_Proposal_RL2026.md](Research_Proposal_RL2026.md).
-This integration starts from main 9056806 and connects the previously validated
-grouped replay contribution to the existing Double DQN learner.
+**[Interactive demo](https://yankeezee.github.io/RL_project_17/) · [Live ViZDoom](https://oksi.bamsbams.ru/) · [Paper (PDF)](docs/paper.pdf) · [Slides (PPTX)](docs/slides.pptx) · [Data and replication](study/)**
 
-## Current status
+Anastasiia Ianke, Areg Barseghyan and Leon Zhu · Reinforcement Learning, Project 17
 
-All four samplers now run through the **same learner**: uniform, proportional PER,
-50/50 uniform–PER mixture and grouped PER. The network, task rewards, observation
-encoder, actions, default budgets and nested paired bootstrap are preserved.
+A tracking agent keeps acting while observations are missing. Which transitions will it revisit during training? We compared four replay rules in ViZDoom’s `predict_position` task using the same Double DQN learner within each experiment.
 
-Implemented and checked in short runs:
+**Prioritized experience replay (PER) oversampled outage-tagged transitions in all six L4 training runs.** The extra draws concentrated at the last tagged transition, when observations returned or an episode ended. Grouped PER controlled the overall tagged share. We found no clear evidence that it made the trained policies more robust to longer outages.
 
-- Correct current/nonterminal-next injected outage tags; task-ending timeouts.
-- FIFO capacity 50,000, batch 64, current-max insertion, max-absolute-TD duplicate
-  refresh, stale-generation protection and finite-value rejection.
-- Full marginal probabilities and IS weights normalized over the current buffer.
-- Importance-weighted unreduced Huber loss followed by a batch mean.
-- Per-update replay diagnostics, optional per-draw logs, lifetime counts and
-  explicit group-loss numerators/denominators.
-- Common frozen-buffer analysis with four probability/weight vectors.
-- Unique episode keys, missing-only evaluation resume, checkpoint/environment
-  provenance and duplicate rejection in statistics.
-- Protection against terminal NaN next-Q and nonfinite optimizer updates.
+## Try it in a browser
 
-Full comparative training, a 24-policy checkpoint grid and the primary
-grouped-minus-PER performance result are **not completed**. Smoke runs verify the
-pipeline; they do not establish improved policy performance.
+1. [Watch the paired recordings](https://yankeezee.github.io/RL_project_17/#vizdoom). Choose a training setting and a scenario, then select **First outage** to pause at the first missed update. The two agents see the same observation schedule while both episodes are active.
+2. [Compare hit rates](https://yankeezee.github.io/RL_project_17/#evidence) against clean observations. Switch to the first 200 scenarios to explore forced gaps and independent loss.
+3. [Change replay priorities](https://yankeezee.github.io/RL_project_17/#sim) or [simulate L4 and L8](https://yankeezee.github.io/RL_project_17/#channel). These two simulations illustrate the mechanism. The recordings and performance estimates come from the experiments.
 
-**30 November update:** Areg published a common 100,000-decision pilot for all
-four samplers in [results/areg_pilot](results/areg_pilot), using training seed 0
-and L4 bursts. Its 100-episode summaries use curve-reference seeds in L4, not the
-primary held-out L8 test. Checkpoints and raw replay/frozen-source files are not
-included in that upload. This pilot does not replace the planned study grid.
-The follow-up suite passed **178 tests**. Native Windows evaluation with one
-and two workers matched on all 16 episode records per invocation; these checks
-use the archived small smoke models, not the unavailable pilot checkpoints.
+The separate [live server](https://oksi.bamsbams.ru/) runs the actual engine with your choice of scenario and channel. The recorded demo works independently of that server.
 
-## Layout
+## What changes during an outage?
 
-| Path | Purpose |
+L4 and L8 both target 25% missing observations in the long run. A burst lasts **4 or 8 decisions on average**, respectively. The agent receives a short feature history that includes the last known target position and its age. The videos show the observer’s view.
+
+We tag a transition if its current observation or its nonterminal next observation is missing. Three consecutive missing updates can therefore affect four transitions. PER samples by priority across the buffer. Grouped PER first chooses a group in proportion to its size, then samples by priority within that group. We also evaluate uniform replay and a 50/50 uniform–PER mixture.
+
+[![Example of a three-step outage affecting four transitions. Grouping changes their replay probability from 60% to 40%.](paper/overview.png)](paper/overview.pdf)
+
+## Evidence
+
+We trained **36 policies** for 300,000 decisions each. The [Kaggle grid](results/final/) covers four samplers, two training conditions and three seeds. The [Laptop replication](validation/study_l4_20261202/) covers the four samplers under L4 with three other seeds and different learner settings.
+
+During L4 training, PER’s tagged share exceeded time-matched buffer occupancy by **3.12 percentage points on Kaggle** and **2.78 on Laptop**. Grouped PER stayed within 0.06 points in every run. On three fixed Laptop PER buffers, the final transition of a tagged run accounted for 5.74% of stored records and 10.39% of PER draws. Grouping still favored these endpoints within the tagged group.
+
+### Did this improve robustness?
+
+The original L8 evaluation used 100 shared scenarios. Grouped PER led by 4.67 pp on Kaggle and 0.33 pp on Laptop. Both 95% intervals included zero.
+
+We then evaluated **12 frozen policies over 48,000 additional episodes** without retraining. The table uses 1,000 new shared scenarios and three seeds per method and setting. Δ is the Grouped PER hit rate minus the PER hit rate, in percentage points.
+
+| Setting | Observations | PER | Grouped PER | Δ (pp) |
+|---|---|---:|---:|---:|
+| Kaggle | Clean | 18.60% | 24.00% | +5.40 |
+| Kaggle | L8 | 17.23% | 22.30% | +5.07 |
+| Laptop | Clean | 16.33% | 15.83% | −0.50 |
+| Laptop | L8 | 16.60% | 15.87% | −0.73 |
+
+The Kaggle advantage was already present with clean input. The change in Δ from clean to L8 was **−0.33 pp** on Kaggle (95% interval −3.80 to +3.80) and **−0.23 pp** on Laptop (−2.10 to +1.63). These intervals resample both training seeds and scenarios. More scenarios improve precision for these policies, but each comparison still has only three training seeds per method.
+
+[Hit rates and counts](paper/plot-data/performance.csv) · [Paired contrasts and intervals](paper/plot-data/contrasts.csv) · [Replay allocation](paper/plot-data/allocation.csv) · [Follow-up protocol](study/evaluation/Protocol.md)
+
+## Reproduce the results
+
+From the repository root, use a fresh Python environment. The archived analysis only requires NumPy and pandas. It checks the hashes of 240 trace files, recomputes the statistics and verifies the published tables. Outputs go into a new directory under `runs/`.
+
+```bash
+python -m pip install numpy==2.4.2 pandas==2.3.3
+python study/reproduce.py
+```
+
+See [study/](study/) for the episode design and replication details, and [paper/](paper/) to rebuild the vector figures and the LaTeX report. To preview the static demo, run `python -m http.server 8000 --bind 127.0.0.1 --directory docs` and open <http://127.0.0.1:8000/>.
+
+### Run the learner and live demo
+
+The [tested CPU environment](requirements-tested.txt) used Python 3.13.11 and ViZDoom 1.3.3. The live server also needs Pillow. Run each command from the repository root.
+
+```bash
+python -m pip install -r requirements-tested.txt pillow
+python -m pytest -q
+python live_demo/server.py
+```
+
+Open <http://127.0.0.1:8765/> for the live demo. A [Dockerfile](live_demo/Dockerfile) is available with the repository root as the build context.
+
+For a new run with the Laptop learner defaults, use an unused output directory. The [Kaggle notebooks](kaggle/main/) use a separate learning rate and target update schedule.
+
+```bash
+python train.py --sampler grouped --condition burst25_L4 --seed 3 --output-dir runs/example
+python evaluate.py --checkpoints runs/example --out runs/example-eval.csv --workers 1
+```
+
+On Windows with a Unicode project path, prefix the training and evaluation scripts with `python -m tools.run_native` in place of `python`. The [implementation contract](INTEGRATION.md) documents tagging, replay probabilities and diagnostics.
+
+## Repository guide
+
+| Path | Contents |
 |---|---|
-| env/ | Existing corrected ViZDoom wrapper, outages and disjoint seed ranges |
-| networks.py | Shared 64/64 ReLU network and Double DQN target |
-| replay.py | Compatible array adapter for all four samplers |
-| outage_replay/ | Validated priority trees, tagging, diagnostics and frozen analysis |
-| train.py | Common collection/update loop and final checkpoint/config outputs |
-| evaluate.py, evaluation_data.py | Frozen-policy evaluation, episode validation and safe resume |
-| paired_stats.py | Paired summaries and unchanged nested bootstrap |
-| provenance.py | Source, asset and checkpoint fingerprints |
-| scripts/ | Diagnostics plots, frozen analysis, benchmarks and real-engine smoke |
-| tools/ | ASCII-path runtime bootstrap for Windows |
-| tests/ | Core and integration regression checks |
-| validation/integration_20261129/ | Recorded acceptance evidence and reproduction commands |
-| docs/ | Methods, research draft and limitations |
+| [env/](env/) · [networks.py](networks.py) | ViZDoom environment, outage channels and Double DQN |
+| [outage_replay/](outage_replay/) · [replay.py](replay.py) | Replay samplers, priority updates and diagnostics |
+| [train.py](train.py) · [evaluate.py](evaluate.py) · [paired_stats.py](paired_stats.py) | Training, evaluation and original paired bootstrap |
+| [Kaggle checkpoints](results/final/checkpoints/) · [Laptop policies](validation/study_l4_20261202/policies/) | Original weights, with training logs in the corresponding experiment folders |
+| [study/](study/) · [paper/](paper/) | Follow-up data, reproducible analyses, LaTeX and figure sources |
+| [docs/](docs/) · [live_demo/](live_demo/) | Static study site and optional Python engine service |
 
-[Integration contract](INTEGRATION.md) · [Research log](RESEARCH_LOG.md) ·
-[Remaining team tasks](NEXT_STEPS.md) · [Methods](docs/METHODS.md) ·
-[Research draft](docs/RESEARCH_DRAFT.md) · [Bootstrap decision](docs/BOOTSTRAP_DECISION.md)
-
-## Setup and tests
-
-Use a Python environment containing the project dependencies. The original
-requirements.txt pins are preserved. The actual CPU validation environment is
-recorded separately in requirements-tested.txt: Python 3.13.11, NumPy 2.4.2,
-PyTorch 2.10.0+cpu, ViZDoom 1.3.3, pytest 9.0.3 and Matplotlib 3.10.8.
-Other exact version combinations and GPU behavior have not been validated here.
-
-    python -m pip install -r requirements.txt
-    python -m pip install -e ".[analysis,test]"
-    python -m pytest -q
-
-Pytest is scoped to tests/. The original engine scripts remain explicit:
-
-    python test_env.py
-    python test_evaluation.py
-
-On Windows with Unicode paths, use the actual-engine bootstrap:
-
-    python -m tools.run_native test_evaluation.py
-    python -m tools.run_native train.py --sampler grouped --condition burst25_L4 --seed 0 --output-dir runs/study
-
-If ViZDoom is in a local vendor directory rather than the environment, add
---vendor path/to/vendor before the script name. The bootstrap copies unchanged
-engine/scenario files into an ASCII temporary directory. Outputs and checkpoint
-inputs are resolved against the original directory, so they are not discarded
-with the temporary runtime. No substitute environment is used.
-
-## Short real-engine verification
-
-    python -m scripts.native_integration_smoke --output runs/new_pipeline_smoke
-
-This runs four separate **pipeline_smoke** jobs: 64 decisions, warm-up 8, batch 8,
-capacity 128, target copy every 2 updates and two curve-reference episodes.
-Each method performs 15 actual optimizer steps. It then verifies evaluation
-resume from one to two **pilot** seed IDs and a no-op completed resume.
-
-These overrides apply only to the explicit smoke helper. The main learner
-defaults remain 300,000 decisions, warm-up 5,000, batch 64, capacity 50,000 and
-target copy every 1,000 optimizer steps. Final held-out IDs are not used in this
-smoke. Existing output prefixes are rejected: choose a new directory.
-
-Smoke/pilot checkpoints require --allow-smoke in evaluate.py and cannot enter a
-formal comparison unnoticed. Small synthetic tests, prior untrained Doom videos
-and these tiny learned checkpoints are not primary experimental evidence.
-
-## Training and outputs
-
-    python train.py --sampler grouped --condition burst25_L4 --seed 0 --output-dir runs/study
-    python train.py --sampler mixture --condition burst25_L4 --seed 0 --output-dir runs/study
-
-Use all four samplers, clean/burst25_L4 training and three training seeds for the
-study after the common pilot. A run writes:
-
-- Final network state_dict, compatible with evaluation.
-- Configuration, exact schedule, software, source/asset hashes, base Git revision,
-  dirty flag, completion status and final checkpoint hash.
-- Aggregate CSV and curve-reference summary.
-- Full batch replay JSONL; optional per-draw JSONL via --sample-details.
-- One final frozen source and an analysis of all four samplers on that source.
-
-Default output is runs/, ignored by Git. Checkpoints store network weights;
-full training resume is not implemented. The final greedy summary uses
-learning-curve seeds in the same observation condition, not the held-out test.
-
-The sampler keeps the caller Generator contract. Core raw priority is
-abs(TD)+1e-6; the adapter starts at raw 1+1e-6 to match the existing initial
-abs-priority 1. Do not add epsilon or alpha a second time. See INTEGRATION.md.
-
-## Paired evaluation and safe resume
-
-    python evaluate.py --checkpoints runs/study --out results/eval.csv --workers 6
-    python paired_stats.py results/eval.csv
-    python paired_stats.py results/eval.csv --all
-    python paired_stats.py results/eval.csv --summary
-
-The full study uses 100 shared held-out IDs per condition. Every episode key
-(method, training regime, training seed, condition, evaluation seed) must be
-unique. The CSV sidecar records policy/config/environment/asset provenance.
-Resume adds only missing IDs; expanding 20 to 100 does not duplicate the first20.
-
-Changing a checkpoint, config or environment, shrinking the seed set, modifying
-a completed CSV, or attempting to resume nonempty legacy CSV without provenance
-requires a new output file. Stats reject duplicate rows, including identical
-ones, instead of silently weighting summary and comparison differently.
-
-Formal CLI comparisons require three training seeds, all100 held-out IDs and
-verified study checkpoint provenance. Explicit --allow-partial is diagnostic
-analysis only. Unverified legacy weights require an explicit diagnostic flag;
-smoke checkpoints cannot be presented as study checkpoints.
-
-The team agreed on 30 November to keep the planned nested paired bootstrap and
-limit conclusions to the tested setup. Evaluation IDs are resampled independently
-within selected training rows, so shared-case dependence across rows is not
-preserved. Its interval must not be described as training-only uncertainty
-conditional on the fixed test set. Three training seeds limit precision.
-No crossed-bootstrap alternative was introduced or selected using the results;
-see [the recorded decision](docs/BOOTSTRAP_DECISION.md).
-
-## Replay diagnostics and frozen analysis
-
-    python -m scripts.plot_diagnostics --logs runs/study/diagnostics --output results/plots
-    python -m scripts.plot_diagnostics --frozen-analysis runs/study/ddqn_grouped_burst25_L4_seed0_frozen/analysis --output results/plots
-    python -m scripts.synthetic_demo --output results/new_synthetic
-    python -m scripts.benchmark_refresh --output results/refresh_benchmark.json
-
-Audit and plot the team's published pilot without evaluating the held-out set:
-
-    python -m scripts.audit_pilot
-    python -m scripts.plot_pilot --output results/pilot_telemetry.png
-
-Allocation compares observed draws with the group's occupancy at each sampling
-event. It never compares all past counts with only final occupancy. Loss logs
-distinguish within-group means from group contributions to the batch loss.
-Frozen priorities can be stale relative to the final network; a snapshot is an
-analysis artifact, not a full resumable checkpoint or fresh all-buffer TD pass.
-
-The nominal25% frame loss is not the transition-tag share: tags include current
-or nonterminal-next outage. In a stationary nonterminal L4 chain the theoretical
-tag probability is .3125; finite episodes and resets alter actual occupancy.
-Always compare replay allocation with measured, time-matched tags.
-
-## Evidence and remaining work
-
-The final acceptance counts and actual commands are in
-[validation/integration_20261129/README.md](validation/integration_20261129/README.md).
-The [30 November follow-up](validation/team_followup_20261130/README.md) records
-the pilot audit, bootstrap reporting checks and matching native serial/parallel
-episode results (16 per invocation, pilot IDs only, original smoke models).
-Earlier main test scripts passed on the actual engine; the new tests also cover
-the previously failing duplicate/NaN/resume/terminal cases.
-
-The two root PER CSV runs are retained unchanged as **legacy exploratory data**
-from before environment corrections. Their clean summary has mean return .15306
-above reported hit rate .13, inconsistent with correct kill accounting. They are
-not validated scores of the corrected pipeline and cannot supply a primary CI.
-
-The implementation contributions and the common pilot are now available. Next:
-share the pilot checkpoint/raw diagnostic artifacts, record the common main-run
-budget, then execute the full training grid and paired evaluation. Keep the
-agreed bootstrap with its explicit limitations. Target-host validation remains
-necessary; a Windows check does not establish Linux/WSL or GPU behavior.
-
-Primary comparison remains **grouped minus PER hit rate after L4 burst training,
-tested on L8 bursts**. Support needs both a positive performance contrast and
-evidence of PER's excess outage allocation. A confidence interval crossing zero
-leaves improvement unresolved; a similar mixture benefit weakens an outage-
-specific explanation. Replay frequency alone is not learning influence.
-
-## Existing environment and demonstration
-
-Conditions: clean, indep25, burst25_L4, burst25_L8. Default predict_position rewards
-and timeout remain unchanged. Actual no-op timeout is75 decisions: engine time
-16→316 for300 tics after the start offset. The old71-step suspicion was wrong.
-
-    python watch.py --agent random --condition burst25_L4 --episodes 5
-    python play.py --episodes 5
-
-The earlier genuine ViZDoom untrained-agent
-[demo](https://github.com/yankeezee/RL_project_17/tree/grouped_replay_implementation/demo)
-remains separate from trained-policy evidence.
+The root-level exploratory CSVs, [research log](RESEARCH_LOG.md) and [original proposal](Research_Proposal_RL2026.md) document earlier stages. The linked report and the tables above use the corrected environment and final evaluations.

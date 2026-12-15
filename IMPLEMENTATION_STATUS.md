@@ -1,3 +1,5 @@
+> Historical project notes. See the [current study and materials](README.md) for the completed experiments.
+
 # Shared replay integration implemented
 
 Base: main 9056806. Uniform, PER, mixture and grouped replay now use the same

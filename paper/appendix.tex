@@ -1,0 +1,102 @@
+\APstart
+\section{Training Dynamics and Computation}\label{app:training}
+In the 100,000-decision pilot, greedy hit rates ranged from 5\% to 9\% as exploration reached its floor. In the subsequent grid search, the selected learner setting averaged 23.3\% against 8.5\% for the original setting. Selection on the same grid can inflate this difference.
+\fig{curves}{Exploratory training hit rates. Each log records the most recent 100 episodes or all completed episodes if fewer. We average up to ten trailing logs spaced 1,000 decisions apart, then average the three seeds. These curves include exploration and use overlapping windows.}{fig:curves}
+
+Table~\ref{tab:cost} compares the training curves in \termref~\ref{fig:curves} with the time spent drawing samples and updating priorities. All methods use the final checkpoint for evaluation. The early fluctuations in the training curves therefore play no role in selecting checkpoints.
+
+\begin{tbl}{Kaggle L4 training, means over three seeds. The first two columns of results average the logged training hit rates over the full run and its last 25,000 decisions. Sampling and priority updates are timed per batch.}{tab:cost}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule Method & All (\%) & Last 25k (\%) & Run (min) & Draw (ms) & Update (ms)\\\midrule
+Uniform & 11.83 & 17.15 & 26.17 & 0.595 & 1.857\\
+PER     & 13.11 & 17.00 & 26.86 & 1.269 & 1.832\\
+Mixture & 13.48 & 19.19 & 27.02 & 1.289 & 1.837\\
+Grouped & 14.37 & 20.95 & 26.97 & 1.246 & 1.844\\\bottomrule
+\end{tabular*}
+\end{tbl}
+
+Grouped and PER differ by about seven seconds per training run on average. The implementation maintains the same group trees for both methods. Uniform also refreshes priorities for diagnostic purposes. These timings describe the shared implementation and do not establish the cost relative to an optimized single-tree PER implementation.
+
+\APbreak
+\section{Fixed-Buffer Sensitivity Analyses}\label{app:weights}
+\subsection{How far does each rule move the distribution?}
+For a comparison matched on total variation, choose
+\begin{equation}
+ M_\lambda=(1-\lambda)P+\lambda U,\qquad
+ \lambda=\frac{|p-q|}{\TV(P,U)} .
+\end{equation}
+The ratio lies in $[0,1]$ because the tag is one event in the definition of total variation. Set $\lambda=0$ when $P=U$. Homogeneity gives $\TV(P,M_\lambda)=\TV(P,G)$. Its tag excess remains $(1-\lambda)(p-q)$. We compute the mixing probability per snapshot. This diagnostic required no additional training.
+
+\begin{tbl}{Alternative laws on the same three Laptop PER snapshots. Effective support $1/\sum_i S_i^2$ counts the equally likely records giving the same collision probability for two independent draws.}{tab:match}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule Rule & TV from PER (\%) & Tagged excess (pp) & Effective support\\\midrule
+PER & 0.00 & +3.90 & 18,549\\
+Grouped & 3.90 & 0.00 & 18,483\\
+Matched mixture & 3.90 & +3.41 & 21,637\\
+50/50 mixture & 16.21 & +1.95 & 35,111\\\bottomrule
+\end{tabular*}
+\end{tbl}
+
+The matched control uses 12.04\% uniform probability on average. Moving equal mass towards Uniform leaves most of the excess intact. Across all 24 L4 snapshots, Grouped changes effective support relative to PER by $-0.80\%$ to $+0.25\%$. The 50/50 mixture increases it by 71.56--146.83\%. Thus two methods can reduce tag excess while producing very different collision probabilities.
+
+\subsection{Priority strength and importance correction}
+\fig{sensitivity}{Sensitivity on Laptop PER snapshots. (a) We recompute PER from the same raw priorities while varying $\alpha$. Others are tagged records outside the last position. (b) Tagged fraction of the coefficients $S_i^{1-\beta}$ in Eq.~\eqref{eq:grad} at $\alpha=0.6$. Individual gradients are excluded.}{fig:sensitivity}
+Raising $\alpha$ from 0.6 to 1 increases the last-position excess from 4.65 to 7.46 pp while all other tagged records together move from $-0.75$ to $-2.47$ pp. At $\beta=0.4$, the coefficient shares are 29.79\% under PER and 27.47\% under Grouped. At $\beta=1$ both reach 27.27\%. This equality holds before accounting for each record's gradient.
+
+\subsection{Record age and initial priorities}
+The last-position excess remains 4.92 pp when restricting PER to records refreshed at least once and 5.03 pp in the older half of each snapshot. Relative to untagged records in the same 1,000-insertion blocks, last-position replay counts average 1.82 times as high for PER, 1.47 for Grouped and 1.00 for Uniform. Applying PER to all 12 Laptop snapshots yields positive endpoint excess for every collector and seed.
+
+\APbreak
+\newcommand{\origtable}[3]{\begin{tbl}{#2}{#3}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule Method & Test & Hits & Hit (\%) & Mean return & Miss (\%) & Timeout (\%)\\\midrule
+\tableinput{tables/orig#1.tex}\bottomrule
+\end{tabular*}
+\end{tbl}}
+\section{Original Held-Out Evaluation}
+Each row covers three seeds with 100 shared IDs each. The random reference scored 7/100 per channel. Return includes the time cost. In the planned L8 comparison the individual Grouped minus PER differences were $+5$, $-3$ and $+12$ pp for Kaggle and $+14$, $-8$ and $-5$ pp for Laptop.
+
+\origtable{0}{Kaggle, trained with L4 bursts. Grouped has the highest observed hit rate on each channel. All twelve comparisons share scenarios and networks.}{tab:kg}
+\origtable{1}{Laptop, trained with L4 bursts. Under L8 the difference between PER and Grouped is one success in 300 paired comparisons. Uniform has the highest point estimate.}{tab:lt}
+
+For Kaggle under independent loss at 25\%, the original secondary gap was $+8.00$ pp with a nested interval of $[1.67,14.67]$ pp. The crossed interval reaches zero at $[0.00,16.00]$ pp. On the new 200 IDs the gap is $+7.50$ pp and the clean-relative contrast is zero. This comparison illustrates how the interpretation changes with the estimand and the dependence structure.
+
+\APbreak
+\section{Clean Training Control and Individual Networks}
+\origtable{2}{Kaggle, trained with clean observations. The single occupied group makes Grouped equivalent to PER. Corresponding model tensors and evaluation outcomes agree.}{tab:clean}
+Clean-trained Uniform attained 28.00\% on L8, compared with 17.67\% after L4 training. Clean-trained PER and Grouped both reached 26.67\%, above the best L4-trained Kaggle mean of 21.67\%. The original evaluation therefore gives no general advantage to training with outages. The extension covers only L4-trained networks, so this comparison remains limited to the original IDs.
+
+\begin{tbl}{Hit rate (\%) of each L4-trained network in the follow-up. The first 200 IDs form the sweep panel within the larger set. Clean performance is shown separately for each denominator.}{tab:seed}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule & & & \multicolumn{2}{c}{1,000 IDs} & \multicolumn{3}{c}{200 IDs}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-8}
+Series & Method & Seed & Clean & L8 & Clean & Early 8 & IID 25\%\\\midrule
+\tableinput{tables/seed.tex}\bottomrule
+\end{tabular*}
+\end{tbl}
+The Kaggle Grouped networks range from 12.4\% to 28.3\% on L8. Omitting seed 2 would reduce the mean paired gap to $+1.55$ pp. Omitting seed 1 would raise it to $+8.90$ pp. On Laptop the three paired gaps are $+8.9$, $-7.4$ and $-3.7$ pp. This dispersion motivates reporting individual networks even when the number of evaluation episodes is large.
+
+\APbreak
+\iflayout{\setlength{\parskip}{0pt}\setlength{\abovecaptionskip}{3pt}}{}
+\section{Recovery Contrasts and Reproducibility}\label{app:phase}
+Let $B$ be the mean absolute residual at recovery minus that during ongoing loss. Compute $B$ within each network on nonterminal transitions without positive immediate reward. Recompute $B^*$ on identical transitions and actions with full delivery at both ends. The paired reduction $B-B^*$ adjusts for any change in the ongoing-loss baseline. We keep the original phase labels throughout.
+
+\begin{tbl}{Mean gaps in value units. For each of 10,000 replicates, draw whole scenario IDs with replacement jointly across three networks, recompute each phase mean from sums and counts, then average gaps across networks. Intervals are conditional on fixed networks. Rounding is independent by column.}{tab:phase}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrr@{}}
+\toprule Test & Series & Method & $B$ & $B^*$ & $B-B^*$ & 95\% interval for $B-B^*$\\\midrule
+\tableinput{tables/phase.tex}\bottomrule
+\end{tabular*}
+\end{tbl}
+L4 and Early 8 use 200 IDs each, and L8 uses 1,000. The additional paired analysis is exploratory. Conditioning on recovery selects episodes that lasted long enough to reach it. Preserving whole scenarios in resampling accounts for within-scenario dependence but cannot remove this selection.
+
+\subsection{Data and code availability}
+The \repo{}{project archive at revision 8a5eaa5} contains the \repo{results/final}{Kaggle runs}, \repo{validation/study_l4_20261202}{Laptop runs}, \repo{docs/BUDGET_DECISION.md}{learner selection record} and \repo{docs/BOOTSTRAP_DECISION.md}{original inference plan}. We verified model hashes and matched 144 control episodes on outcome, reward, length, missing fraction and command count. The follow-up used ViZDoom 1.3.3, PyTorch 2.10.0 on CPU and NumPy 2.4.2. IDs 9,100,000--9,100,999 were disjoint from the initial test. The total is $12(2\times1{,}000+10\times200)=48{,}000$ episodes.
+
+The replication package includes the protocol, 240 trace files with hashes, scripts and figure data. Bootstrap seeds are 0 for the original comparison, 1701 for follow-up performance and 20261215 for the recovery check. OpenAI Codex assisted with the follow-up analyses, frozen-policy evaluation and preparation of this revised manuscript. All trained weights remained fixed.
+
+\section*{Author Contributions}
+\lead{Anastasiia Ianke} implemented Grouped PER, probability and importance-weight tests, and replay diagnostics. She checked the evaluation pipeline, archived the Laptop runs and built the paired visualizations and interactive demo.
+
+\lead{Areg Barseghyan} implemented the Double DQN learner, Uniform replay and standard PER. He developed training and logging, supported live execution and ran the 100,000-decision pilot.
+
+\lead{Leon Zhu} developed the ViZDoom environment, delivery process, seed design, mixture sampler, paired evaluation and bootstrap procedure. He conducted the learner sweep and organized the Kaggle runs and their outputs.

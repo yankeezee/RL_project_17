@@ -1,0 +1,33 @@
+% Compile conference.tex with pdfLaTeX for the IEEE conference format.
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\fig}[3]{%
+  \begin{figure}[!tbp]\centering
+  \includegraphics[width=\linewidth]{compact/#1.pdf}
+  \caption{#2}\label{#3}\end{figure}}
+\newenvironment{tbl}[2]{%
+  \begin{table*}[!t]\centering\caption{#1}\label{#2}
+  \footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.08}%
+  \begin{minipage}{0.88\textwidth}\centering
+}{\end{minipage}\end{table*}}
+\newcommand{\wideeq}[2]{#2}
+\newcommand{\APstart}{\clearpage\onecolumn\appendices
+  \renewenvironment{tbl}[2]{\begin{table}[!htbp]\centering\caption{##1}\label{##2}\small
+  \begin{minipage}{.89\textwidth}\centering}{\end{minipage}\end{table}}
+  \renewcommand{\fig}[3]{\begin{figure}[!htbp]\centering\includegraphics[width=.80\linewidth]{figures/##1.pdf}\caption{##2}\label{##3}\end{figure}}}
+\newcommand{\APbreak}{\clearpage}
+\newcommand{\termref}{Fig.}
+\newcommand{\notesize}{\footnotesize}
+\newcommand{\iflayout}[2]{#2}
+\input{settings}
+\title{Where Does Prioritized Replay Concentrate\\During Observation Outages?}
+\author{\IEEEauthorblockN{Anastasiia Ianke, Areg Barseghyan, and Leon Zhu}}
+\begin{document}
+\maketitle
+\input{manuscript}
+\newpage % Start the bibliography in the right column of the final text page.
+\input{references}
+\input{appendix}
+\end{document}

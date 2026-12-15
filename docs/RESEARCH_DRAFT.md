@@ -1,3 +1,5 @@
+> Historical project notes. See the [current study and materials](../README.md) for the completed experiments.
+
 # Does prioritized replay oversample observation outages in ViZDoom?
 
 **Working research draft, updated 30 November 2026.** Sections 3–5 describe the

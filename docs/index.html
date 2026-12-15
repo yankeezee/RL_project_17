@@ -1,31 +1,63 @@
-<!DOCTYPE html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grouped replay under observation outages</title>
-<style>
-:root{color-scheme:dark;--bg:#0e1926;--ink:#eef4f7;--muted:#a9c1d2;--a:#65ddbd;--b:#ffa387;--line:#355369}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",sans-serif}main{max-width:1080px;margin:auto;padding:32px 22px 65px}nav{display:flex;flex-wrap:wrap;gap:24px;border-bottom:1px solid var(--line);padding-bottom:18px}a{color:var(--a)}header{padding:55px 0 42px;max-width:840px}h1{font-size:clamp(2.5rem,7vw,5rem);letter-spacing:-.055em;line-height:1.04;margin:0 0 24px}h2{font-size:2rem;line-height:1.15;margin:0 0 16px}p{margin:0 0 16px}section{border-top:1px solid var(--line);padding:36px 0}label{display:block;color:var(--ink);margin:10px 0}output{color:var(--a);font-weight:bold}input{width:100%;accent-color:var(--a)}small{color:var(--muted);font-size:.87rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.group{background:#142638;padding:20px;border-radius:12px}.row{display:grid;grid-template-columns:110px 1fr 62px;gap:12px;align-items:center;margin:14px 0}.track{background:#243c50;border-radius:6px;overflow:hidden;height:13px}.bar{height:100%;background:var(--a);width:0}.per{background:var(--b)}#timeline{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;margin:17px 0}.cell{height:19px;border-radius:3px;background:#417469}.miss{background:var(--b)}button{background:var(--a);color:#08231e;font:inherit;font-weight:bold;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}video,img{width:100%;border-radius:8px}#vizdoom select{width:100%;max-width:22rem;padding:.45rem;background:#142638;color:var(--ink);border:1px solid var(--line);border-radius:6px;font:inherit}#replay-label{margin:1rem 0 .5rem}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px 13px;border-bottom:1px solid var(--line)}.scroll{overflow-x:auto}@media(max-width:720px){.grid{grid-template-columns:1fr}#timeline{grid-template-columns:repeat(20,1fr)}td,th{white-space:nowrap}}
-</style>
-<main><nav aria-label="Sections"><a href="#motivation">Application</a><a href="#vizdoom">ViZDoom</a><a href="#sim">Replay simulator</a><a href="#channel">Outage simulator</a><a href="#evidence">Results</a></nav>
-<header><h1>What should an agent replay when observations go missing?</h1><p>A Double DQN study of interrupted observations in ViZDoom. Grouped replay keeps outage transitions at their buffer share in expectation while retaining TD priorities inside each group.</p></header>
-<section id="motivation"><h2>Why this matters</h2><p>A warehouse robot can continue moving during a short camera dropout. A remote inspection robot can lose consecutive observations when its connection is obstructed. During later training, transitions from these intervals can carry large TD errors and draw a disproportionate share of updates.</p><p>When the training log marks missing observations, engineers can audit the share drawn from outage transitions and test whether controlling it improves a held-out task metric. We tested the sampling rule in ViZDoom. The robot examples describe settings where the same diagnostic could be evaluated.</p></section>
-<section id="vizdoom"><h2>Explore ViZDoom episodes</h2><p><a href="https://oksi.bamsbams.ru/">Run live ViZDoom</a> with your choice of policy series, outage pattern and scenario seed.</p><p>Compare Grouped PER and standard PER side by side in the same recorded ViZDoom scenario. Watch the observer view and the age of the last available target position as observations drop out.</p><div class="grid"><div><label for="replay-series">Trained policies</label><select id="replay-series"><option value="leon">Leon · Kaggle</option><option value="local">Anastasiia · laptop</option></select></div><div><label for="replay-seed">Scenario seed</label><select id="replay-seed"><option>9000000</option><option selected>9000001</option><option>9000002</option><option>9000005</option></select></div></div><p id="replay-label" aria-live="polite">Kaggle policies · seed 9000001 · L8 bursts</p><video id="replay-video" controls playsinline preload="metadata" src="kaggle.mp4" aria-labelledby="replay-label"></video><p><small>These matched episodes illustrate the observation channel and policy behavior. The full evaluation supplies the hit rates.</small></p></section>
-<section id="sim"><h2>Simulate replay allocation</h2><div class="grid"><div><label for="q">Outage share in the buffer <output id="qv"></output></label><input id="q" type="range" min="0" max="100" value="27"><label for="ratio">Outage / regular mean priority <output id="rv"></output></label><input id="ratio" type="range" min="0.25" max="4" value="1.16" step=".01"><p><small>The ratio uses priorities after the PER exponent. This is a fixed-buffer probability model.</small></p><button id="sample">Draw 1,000 transitions</button><p id="draw" aria-live="polite"></p></div>
-<div class="group" id="bars" aria-live="polite"></div></div></section>
-<section id="channel"><h2>Simulate consecutive missing observations</h2><label for="length">Mean outage length <output id="lv"></output></label><input id="length" type="range" min="1" max="16" value="4"><div id="timeline" role="img"></div><p><small>Teal means delivered. Coral means missing. The two-state channel has a target stationary missing share of 25%. A finite trace varies.</small></p><button id="resample">Generate another trace</button></section>
-<section id="evidence"><h2>What happened in ViZDoom</h2><div class="scroll"><table><thead><tr><th>Series</th><th>PER replay excess</th><th>Grouped vs PER hit rate on L8</th><th>95% interval</th></tr></thead><tbody><tr><td>Kaggle</td><td>+3.12 pp</td><td>21.67% vs 17.00%</td><td>−4.33 to +14.00 pp</td></tr><tr><td>Laptop</td><td>+2.78 pp</td><td>14.33% vs 14.00%</td><td>−9.67 to +13.00 pp</td></tr></tbody></table></div><p>PER exceeded the observed outage share on all three seeds in each series. Both L8 intervals include zero. The series used different training seeds and learner settings.</p><p><a href="https://github.com/yankeezee/RL_project_17/tree/defense-results/validation/defense_20261202">Full report and reproducibility files</a></p></section>
-</main><script>
-const el=id=>document.getElementById(id);
-function updateReplay(){
-  const series=el('replay-series').value, seed=el('replay-seed').value;
-  const isLeon=series==='leon';
-  el('replay-label').textContent=(isLeon?'Kaggle':'Laptop')+' policies · seed '+seed+' · L8 bursts';
-  const archive='vizdoom_replays/';
-  el('replay-video').src=seed==='9000001'?(isLeon?'kaggle.mp4':'laptop.mp4'):archive+series+'_L8_'+seed+'.mp4';
-}
-el('replay-series').addEventListener('change',updateReplay);
-el('replay-seed').addEventListener('change',updateReplay);
-function probabilities(){const q=+el('q').value/100,r=+el('ratio').value,p=q*r/(1-q+q*r);return [q,p,(q+p)/2,q]}
-const labels=['Uniform','PER','Mixture','Grouped'];
-function render(){const p=probabilities();el('qv').textContent=el('q').value+'%';el('rv').textContent=(+el('ratio').value).toFixed(2)+'×';el('draw').textContent='';el('bars').innerHTML=p.map((v,i)=>'<div class="row"><span>'+labels[i]+'</span><div class="track"><div class="bar '+(i===1?'per':'')+'" style="width:'+100*v+'%"></div></div><strong>'+(100*v).toFixed(1)+'%</strong></div>').join('')}
-let seed=17;function channel(){let r=seed,missing=false,count=0,html='';const span=+el('length').value;el('lv').textContent=span+' decisions';for(let i=0;i<60;i++){count+=Number(missing);html+='<span class="cell'+(missing?' miss':'')+'" aria-hidden="true"></span>';r=(Math.imul(1664525,r)+1013904223)>>>0;missing=missing?r/4294967296>=1/span:r/4294967296<1/(3*span)}el('timeline').innerHTML=html;el('timeline').setAttribute('aria-label',count+' missing observations in 60 decisions')}
-for(const id of ['q','ratio'])el(id).addEventListener('input',render);el('length').addEventListener('input',channel);el('resample').onclick=()=>{seed++;channel()};el('sample').onclick=()=>{el('draw').textContent=probabilities().map((p,i)=>{let n=0;for(let j=0;j<1000;j++)n+=Math.random()<p;return labels[i]+' '+n}).join(' · ')+' outage draws'};render();channel();
-</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observation outages in ViZDoom · Replay study</title>
+<meta name="description" content="Explore eight paired ViZDoom recordings and 48,000 evaluation episodes. Compare prioritized and grouped replay.">
+<link rel="stylesheet" href="study.css">
+<script defer src="study.js"></script>
+</head>
+<body>
+<nav aria-label="Study"><a class="brand" href="#vizdoom"><svg width="35" height="24" viewBox="0 0 35 24" aria-hidden="true"><path stroke="currentColor" stroke-width="3" d="M2 5v14m6-17v20m18-20v20m6-17v14"/><path stroke="#b62936" stroke-width="2" d="m13 8 8 8m0-8-8 8"/></svg> Replay study</a>
+<div><a href="#evidence">Results</a><a href="#sim">Sampler</a><a href="#channel">Outages</a><a href="paper.pdf">Paper ↗</a><a href="https://github.com/yankeezee/RL_project_17">GitHub ↗</a></div></nav>
+<main>
+<header id="motivation"><div class="eyebrow">ViZDoom &nbsp; / &nbsp; Double DQN</div>
+<h1>What gets replayed when observations go missing?</h1>
+<p>Prioritized replay (PER) drew extra samples near the end of observation gaps. Grouping kept their overall share in check, but we found no clear gain in robustness.</p></header>
+<noscript>Enable JavaScript for the interactive controls, or <a href="paper.pdf">read the paper</a>.</noscript>
+<p id="error" role="alert" hidden></p>
+<section id="vizdoom" class="player">
+<div><video controls playsinline preload="auto" src="kaggle.mp4" aria-label="Matched episodes. Grouped PER on the left and PER on the right."></video>
+<div class="under"><span id="clipLabel"></span><a id="download" href="kaggle.mp4">Open MP4 ↗</a></div></div>
+<div class="controls"><div class="eyebrow">01 &nbsp; / &nbsp; Recorded episodes</div>
+<h2>Same scenario, two policies</h2>
+<p>Gaps averaged four decisions in training (L4) and eight in testing (L8). The agents receive tracking features. The video shows the observer’s view.</p>
+<div class="pair"><label>Training setting<select id="series"><option>Kaggle</option><option>Laptop</option></select></label>
+<label>Scenario ID<select id="seed"><option>9000000</option><option selected>9000001</option><option>9000002</option><option>9000005</option></select></label></div>
+<div class="pair"><button id="gap" disabled>First outage</button><button id="speed" aria-pressed="false">Half speed</button></div>
+<div id="trace" aria-label="Observation delivery by decision"></div>
+<div class="under"><span id="step"></span><span id="state"></span></div>
+<p id="outcome" aria-live="polite"></p>
+<a class="primary" href="https://oksi.bamsbams.ru/">Run live ViZDoom ↗</a>
+</div></section>
+<p class="aside">These eight recordings illustrate individual trajectories. Scenario 9000005 was selected to show a PER hit on Kaggle. Use the evaluation below to compare hit rates.</p>
+<section id="evidence">
+<div class="eyebrow">02 &nbsp; / &nbsp; 48,000 additional episodes</div>
+<h2>Does grouping help during an outage?</h2>
+<p>Compare a test condition with clean input on the same scenario IDs. Each method uses three frozen networks per setting. The two settings differ in training seeds, learning rate and target update frequency.</p>
+<div class="pair selector"><label>Evaluation set<select id="panel"><option value="extension">1,000 new scenarios</option><option value="sweep">First 200 scenarios</option></select></label>
+<label>Observation channel<select id="condition"></select></label></div>
+<p class="aside" id="conditionNote"></p>
+<div id="results" aria-live="polite"></div>
+<p class="aside">Δ is the Grouped PER hit rate minus the PER hit rate. The clean-adjusted difference subtracts Δ under full delivery. The 95% intervals resample both training seeds and scenario IDs. All differences use percentage points (pp).</p>
+<details><summary>How does this compare with the original 100 scenarios?</summary>
+<p>In the original L8 test the difference was +4.67 pp on Kaggle (95% interval −4.33 to +14.00) and +0.33 pp on Laptop (−9.67 to +13.00). That analysis used a nested bootstrap. The follow-up uses new scenario IDs and the same trained policies.</p></details>
+</section>
+<section id="sim"><div class="eyebrow">03 &nbsp; / &nbsp; Sampling model</div>
+<h2>Change the priorities in a fixed buffer</h2>
+<p>Move the sliders to see how often each sampler would draw a tagged transition. With four tagged records out of ten and nine out of fifteen priority units, PER draws 60% from the tagged group. Grouped PER draws 40%.</p>
+<div class="split"><div>
+<label>Tagged share <output id="qv"></output><input id="q" type="range" min="0" max="100" value="40"></label>
+<label>Mean priority ratio <output id="rv"></output><input id="ratio" type="range" min=".25" max="4" value="2.25" step=".01"></label>
+<p class="aside">Mean priority of tagged records divided by that of untagged records, after applying the priority exponent.</p>
+<div class="pair"><button id="sample">Draw 1,000</button><button id="reset">Reset example</button></div></div>
+<div><div id="bars"></div><p id="draw" aria-live="polite"></p></div></div></section>
+<section id="channel"><div class="eyebrow">04 &nbsp; / &nbsp; Observation channel</div>
+<h2>How long is a gap?</h2>
+<p>L4 and L8 both lose 25% of observations in the long run. A burst lasts four decisions on average in L4 and eight in L8. Try a simulated sequence of 60 observations starting with a delivered update.</p>
+<div class="split"><div><label>Mean burst length <output id="lv"></output><input type="range" id="length" min="1" max="16" value="4"></label>
+<div class="pair"><button data-length="4">L4</button><button data-length="8">L8</button><button id="resample">New trace</button></div></div>
+<div><div id="timeline" role="img"></div><p class="aside">A cross marks a missing observation. We tag each nonterminal transition if either endpoint is missing.</p><p id="count" aria-live="polite"></p></div></div></section>
+</main><footer><span>Anastasiia Ianke · Areg Barseghyan · Leon Zhu</span><div><a href="slides.pptx">Slides</a><a href="paper.pdf">Paper</a><a href="https://github.com/yankeezee/RL_project_17/tree/main/study">Data and code ↗</a></div></footer>
+</body></html>

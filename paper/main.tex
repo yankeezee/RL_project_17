@@ -1,0 +1,35 @@
+% Compile main.tex with XeLaTeX for the single-column course report.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newcommand{\fig}[3]{%
+  \begin{figure}[!htbp]\centering
+  \includegraphics[width=.96\linewidth]{figures/#1.pdf}
+  \caption{#2}\label{#3}\end{figure}}
+\newenvironment{tbl}[2]{%
+  \begin{table}[!htbp]\centering\caption{#1}\label{#2}\smallskip
+  \small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.02}%
+}{\end{table}}
+\newcommand{\wideeq}[2]{#1}
+\newcommand{\APstart}{\clearpage\appendix\small
+  \setlength{\intextsep}{8pt plus 2pt minus 1pt}
+  \setlength{\textfloatsep}{9pt plus 2pt minus 1pt}
+  \setlength{\abovecaptionskip}{5pt}
+  \renewcommand{\arraystretch}{1.0}}
+\newcommand{\APbreak}{\clearpage}
+\newcommand{\termref}{Figure}
+\newcommand{\notesize}{\small}
+\newcommand{\iflayout}[2]{#1}
+\input{settings}
+\renewcommand{\floatpagefraction}{.78}
+\title{Where Does Prioritized Replay Concentrate\\During Observation Outages?}
+\author{Anastasiia Ianke \and Areg Barseghyan \and Leon Zhu}
+\date{}
+\begin{document}
+\maketitle
+\input{manuscript}
+\input{references}
+\input{appendix}
+\end{document}

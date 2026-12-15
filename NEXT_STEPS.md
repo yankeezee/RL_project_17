@@ -1,3 +1,5 @@
+> Historical project notes. See the [current study and materials](README.md) for the completed experiments.
+
 # Следующие задачи — обновлено 30 ноября 2026
 
 Интеграция четырёх sampler и исправления data integrity выполнены; фактические
